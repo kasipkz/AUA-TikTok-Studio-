@@ -86,7 +86,7 @@ footer{text-align:center;color:#888;font-size:12px;margin-top:16px}
 </section>
 
 <section>
-<h2>5. Нәтиже және талдау</h2><p class="hint">TikTok аналитикасындағы сандарды енгізіңіз.</p>
+<h2>5. Нәтиже және талдау</h2><p class="hint">TikTok аналитикасындағы сандарды енгізіңіз. AI талқылап береді.</p>
 <label>TikTok видео сілтемесі<input id="videoName" type="url" placeholder="https://www.tiktok.com/@.../video/..."></label>
 <p class="hint">TikTok-та видеоны аш → «Бөлісу» → «Сілтемені көшіру» → осында қой</p>
 <div class="statgrid">
@@ -95,7 +95,7 @@ footer{text-align:center;color:#888;font-size:12px;margin-top:16px}
 <div><label>Пікір<input id="comments" type="number" min="0" value="0"></label></div>
 <div><label>Бөлісу<input id="shares" type="number" min="0" value="0"></label></div>
 </div>
-<div class="actions"><button class="primary" id="statsBtn">Сақтау және талдау</button></div><div class="output" id="report">Есеп осында шығады.</div><div class="output" id="history">Әзірге сақталған нәтиже жоқ.</div>
+<div class="actions"><button class="primary" id="statsBtn">Сақтау және AI талдау</button></div><div class="output" id="report">Есеп осында шығады.</div><div class="output" id="history">Әзірге сақталған нәтиже жоқ.</div>
 </section>
 <footer>AUA STUDIO • AI арқылы жұмыс істейді</footer>
 </main>
@@ -200,7 +200,21 @@ function showHistory(){
   }).join('');
 }
 showHistory();
-$('statsBtn').onclick=()=>{let name=$('videoName').value.trim();if(!name){$('videoName').focus();return}let h={name,v:+$('views').value||0,l:+$('likes').value||0,c:+$('comments').value||0,s:+$('shares').value||0};history.push(h);history=history.slice(-30);try{localStorage.setItem('aua_tt_stats',JSON.stringify(history))}catch(e){}let rate=h.v?((h.l+h.c+h.s)/h.v*100).toFixed(1):'0.0';$('report').textContent=`«${h.name}» нәтижесі\nҚаралым: ${h.v}\nЛайк: ${h.l}\nПікір: ${h.c}\nБөлісу: ${h.s}\nӘрекет көрсеткіші: ${rate}%\n\nКеңес: қаралым аз болса, алғашқы 2-3 сек ілмекті күшейтіңіз.`;showHistory()};
+$('statsBtn').onclick=async()=>{
+  let name=$('videoName').value.trim();if(!name){$('videoName').focus();return}
+  let h={name,v:+$('views').value||0,l:+$('likes').value||0,c:+$('comments').value||0,s:+$('shares').value||0};
+  history.push(h);history=history.slice(-30);try{localStorage.setItem('aua_tt_stats',JSON.stringify(history))}catch(e){}
+  let rate=h.v?((h.l+h.c+h.s)/h.v*100).toFixed(1):'0.0';
+  let likeRate=h.v?(h.l/h.v*100).toFixed(2):'0';
+  let commentRate=h.v?(h.c/h.v*100).toFixed(2):'0';
+  let shareRate=h.v?(h.s/h.v*100).toFixed(2):'0';
+  $('report').textContent=`«${h.name}» нәтижесі\nҚаралым: ${h.v}\nЛайк: ${h.l} (${likeRate}%)\nПікір: ${h.c} (${commentRate}%)\nБөлісу: ${h.s} (${shareRate}%)\nӘрекет көрсеткіші: ${rate}%\n\nAI талдап жатыр... ⏳`;
+  showHistory();
+  try{
+    let ai=await askAI(`Сен TikTok аналитиксің. Қазақша талда. Видео нәтижесі: Қаралым ${h.v}, Лайк ${h.l} (${likeRate}%), Пікір ${h.c} (${commentRate}%), Бөлісу ${h.s} (${shareRate}%). Мына 4 сұраққа қысқа, нақты жауап бер: 1. Бұл видео жақсы ма, жаман ба? Неге? 2. Ең мықты жері қайсы? 3. Ең әлсіз жері қайсы? 4. Келесі видеоға 3 нақты кеңес.`);
+    $('report').textContent+=`\n\n🤖 AI ТАЛДАУ:\n${ai}`;
+  }catch(e){ $('report').textContent+=`\n\nКеңес: қаралым көп болса, ілмек жақсы. Лайк аз болса, эмоция қос. Пікір аз болса, соңында сұрақ қой.`; }
+};
 </script>
 </body>
 </html>
