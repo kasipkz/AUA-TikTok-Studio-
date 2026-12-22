@@ -68,10 +68,11 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button class="primary" id="scriptBtn">Сценарий құрастыру</button></div><div class="output" id="script">Сценарий осында шығады.</div>
 </section>
 <section>
-<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 720 x 1280 • 9:16 • MP4 • 0.5x кең бұрыш • Авто уақыт • Караоке - бір сөзден сары!</p>
+<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 720 x 1280 • 9:16 • MP4 • 0.5x кең бұрыш • Авто уақыт + Талдау • Караоке - бір сөзден сары!</p>
 <div class="actions"><button id="modeText" class="modeBtn active">📝 Мәтінді видео</button><button id="modeCam" class="modeBtn">📸 Камера</button></div>
-<label>Суфлер мәтіні - авто уақыт! Қысқа мәтін = қысқа видео, ұзын мәтін = 3 мин дейін!<textarea id="lines" rows="8" maxlength="3000" placeholder="Әңгімеңді түгел жаз... Мысалы: Сәлем достар! Бүгін сендерге... Сайт мәтіннің ұзындығына қарай уақытты өзі есептейді, бір сөзден сары қылып жылжытып отырады!"></textarea></label>
+<label>Суфлер мәтіні - сайт өзі қай уақытты таңдау керегін талдап береді!<textarea id="lines" rows="8" maxlength="3000" placeholder="Әңгімеңді түгел жаз... Мысалы: Сәлем достар! Бүгін сендерге... Сайт мәтіннің ұзындығына қарай уақытты өзі есептеп, қай уақытты таңдау керегін айтып береді!"></textarea></label>
 <div class="hint" id="linesCount">0 / 3000 әріп • 0 сөз</div>
+<div id="timeAdvice" style="background:#FFF8E1;border:2px solid #FFD400;border-radius:14px;padding:12px;font-size:14px;line-height:1.5;margin-top:8px">Мәтін жаз - сайт өзі қай уақытты таңдау керегін талдап береді! 🤖</div>
 <label>Видео ұзақтығы<select id="vidDur"><option value="auto" selected>Авто - мәтінге қарай (ұсынылады) ✅</option><option value="30">30 секунд</option><option value="60">1 минут</option><option value="180">3 минут (максимум)</option></select></label>
 <p class="hint">✅ Видео сапасы: 720P • 720x1280 • Жеңіл, телефон құламайды, TikTok қабылдайды.</p>
 <div id="textModeBox">
@@ -80,7 +81,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <canvas id="cv" width="720" height="1280"></canvas>
 </div>
 <div id="camModeBox" hidden>
-<p class="hint">📱 <b>Толық экран!</b> 0.5x кең бұрыш. 🎤 <b>Караоке:</b> Бір сөзден сары болып жылжиды! Оқып отырған сөзің сары, оқылғаны ақ, алдағысы сұр! <b>Авто уақыт:</b> Мәтін қысқа болса - видео қысқа! Жылдамдық: 0.5x 🐢 / 1x / 1.5x 🚀 / 2x ⚡. Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
+<p class="hint">📱 <b>Толық экран!</b> 0.5x кең бұрыш. 🎤 <b>Караоке:</b> Бір сөзден сары болып жылжиды! <b>Талдау:</b> Мәтінге қарай қай уақытты таңдау керегін өзі айтады! Жылдамдық: 0.5x 🐢 / 1x / 1.5x 🚀 / 2x ⚡. Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
 <div class="actions"><button class="primary" id="camStartBtn">📸 Камераны қосу</button></div>
 <div id="ttCam">
 <div id="ttProgress"></div>
@@ -111,7 +112,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div id="progText">Дайын</div>
 <p class="hint" id="makeStatus"></p>
 </div>
-<div class="spec">✅ <b>720 x 1280</b> • 9:16 • MP4 • <b>0.5x кең бұрыш</b> • Толық экран • Авто уақыт • Караоке бір сөзден сары!</div>
+<div class="spec">✅ <b>720 x 1280</b> • 9:16 • MP4 • <b>0.5x кең бұрыш</b> • Толық экран • Авто уақыт + Талдау • Караоке бір сөзден сары!</div>
 </section>
 <section>
 <h2>4. Тексеру және сақтау</h2><p class="hint">Бейнені қарап, сипаттамасын дайындаңыз.</p>
@@ -145,7 +146,7 @@ function calcAutoSec(){
   let txt=$('lines').value||'';
   let words=txt.split(/\s+/).filter(Boolean).length;
   if(!words) return 30;
-  let sec=Math.ceil(words/2.2);
+  let sec=Math.ceil(words/2.2)+4;
   return Math.min(180,Math.max(10,sec));
 }
 function getTotalSec(){
@@ -155,9 +156,31 @@ function getTotalSec(){
 }
 function updateLinesCount(){
   let v=$('lines').value||'';let chunks=splitTeleprompter(v);
-  let total=getTotalSec();
   let words=v.split(/\s+/).filter(Boolean).length;
-  $('linesCount').textContent=v.length+' / 3000 әріп • '+words+' сөз • Авто: ~'+total+' сек = '+(total/60).toFixed(1)+' мин • 1 бөлік ~'+(chunks.length? (total/chunks.length).toFixed(1):'0')+' сек';
+  let chars=v.length;
+  let total=getTotalSec();
+  $('linesCount').textContent=chars+' / 3000 әріп • '+words+' сөз • Авто: ~'+total+' сек = '+(total/60).toFixed(1)+' мин';
+  let adviceEl=$('timeAdvice');if(!adviceEl) return;
+  if(!words){ adviceEl.innerHTML='Мәтін жаз - сайт өзі қай уақытты таңдау керегін талдап береді! 🤖'; return; }
+  let normal=Math.ceil(words/2.2);
+  let slow=Math.ceil(words/1.7);
+  let fast=Math.ceil(words/2.8);
+  let rec='', recSec=0;
+  if(total<=30){ rec='30 секунд'; recSec=30; }
+  else if(total<=60){ rec='1 минут'; recSec=60; }
+  else{ rec='3 минут (максимум)'; recSec=180; }
+  let warn='';
+  let sel=$('vidDur').value;
+  if(sel!=='auto'){
+    let chosen=parseInt(sel);
+    if(chosen<total) warn='<br>⚠️ <b>Қате!</b> '+chosen+' сек таңдадың - мәтін үлгермейді! Автоға ауыстыр немесе '+rec+' таңда!';
+    else if(chosen>total*1.8) warn='<br>⚠️ <b>Тым ұзақ!</b> '+chosen+' сек таңдадың - мәтін '+Math.round(chosen-total)+' сек қатып тұрады! '+rec+' таңда!';
+    else warn='<br>✅ Таңдауың дұрыс!';
+  }
+  adviceEl.innerHTML='🤖 <b>Талдау:</b> '+chars+' әріп • '+words+' сөз<br>'+
+  '🐢 Жай оқысаң: ~'+slow+' сек • ▶️ Қалыпты: ~'+normal+' сек • ⚡ Тез оқысаң: ~'+fast+' сек<br>'+
+  '✅ <b>Ұсыныс: '+rec+' таңда!</b> ('+total+' сек жетеді)'+warn+
+  '<br><button onclick="document.getElementById(\'vidDur\').value=\'auto\';updateLinesCount();" style="background:#111;color:#fff;border:none;border-radius:10px;padding:8px 12px;margin-top:6px;font-weight:700">Автоға қой ✅</button>';
 }
 let WORKER_URL='https://aua-tiktok-ai.fokuskadam.workers.dev/';
 async function askAI(prompt){
