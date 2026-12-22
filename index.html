@@ -51,7 +51,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button class="primary" id="scriptBtn">Сценарий құрастыру</button></div><div class="output" id="script">Сценарий осында шығады.</div>
 </section>
 <section>
-<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 720 x 1280 • 9:16 • MP4 • Жеңіл</p>
+<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 720 x 1280 • 9:16 • MP4 • Камера 50% - видеодағыдай</p>
 <div class="actions"><button id="modeText" class="modeBtn active">📝 Мәтінді видео</button><button id="modeCam" class="modeBtn">📸 Өз түріммен түсіру</button></div>
 <label>Экрандағы мәтін / Суфлер мәтіні<textarea id="lines" placeholder="Бірінші кадрдағы мәтін&#10;Екінші кадрдағы мәтін&#10;Үшінші кадрдағы мәтін"></textarea></label>
 <div id="textModeBox">
@@ -63,12 +63,14 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button id="camFrontBtn" style="background:#EEF0F7">🤳 Алдыңғы камера</button><button id="camBackBtn" style="background:#EEF0F7">📷 Артқы камера</button></div>
 <div class="actions"><button class="primary" id="camStartBtn">Камераны қосу 📸</button></div>
 <div id="camWrap" hidden><video id="camVideo" autoplay playsinline muted></video><div id="tele">Суфлер осында шығады</div></div>
+<div class="actions"><button id="zoomOutBtn" style="background:#EEF0F7">➖ Алыстату</button><button id="zoomLabel" style="background:#111;color:#fff">50% • Мына видеодағыдай</button><button id="zoomInBtn" style="background:#EEF0F7">➕ Жақындату</button></div>
+<div class="actions"><button id="presetBtn" class="primary" style="background:#FFD400;color:#111">📐 Мына видеодағыдай етіп қой (50%)</button></div>
 <div class="actions"><button class="primary" id="camRecBtn" disabled>🔴 Жазуды бастау (720x1280)</button><button id="camStopBtn" style="background:#EEF0F7" disabled>⏹ Тоқтату</button></div>
-<p class="hint">Телефонды <b>бір қол созым жерде, тік</b> ұста! Бетің түгел көрінуі керек. Камера көлденең болса да, сайт бетті толық көрсетеді.</p>
+<p class="hint">📐 <b>Мына видеодағыдай түсіру үшін:</b> Телефонды 1 метр алысқа, көз деңгейіне қой (кітаптың үстіне). Отырып түсір. Қолда ұстама! Бас + иық + қол түгел көрінуі керек.</p>
 </div>
 <div style="background:#EEF0F7;border-radius:99px;height:18px;overflow:hidden;margin:10px 0"><div id="progBar" style="height:100%;width:0%;background:#111"></div></div>
 <div id="progText" style="text-align:center;font-weight:700">Дайын</div>
-<div class="spec">✅ TikTok: <b>720 x 1280</b> • 9:16 • MP4 • Камера: бетті толық көрсетеді</div>
+<div class="spec">✅ TikTok: <b>720 x 1280</b> • 9:16 • MP4 • Камера: 50% - бас + иық + қол</div>
 <p class="hint" id="makeStatus">Бейне TikTok стандартымен жасалады.</p>
 </section>
 <section>
@@ -173,7 +175,8 @@ $('makeBtn').onclick=async()=>{
   }catch(e){$('progText').textContent='Қате';$('makeStatus').textContent='Қате: '+e.message}
   finally{$('makeBtn').disabled=false}
 };
-let camStream=null,camRec=null,camParts=[],camTimer=null,camStartTime=0,camDrawTimer=null,camFacing='user';
+let camStream=null,camRec=null,camParts=[],camTimer=null,camStartTime=0,camDrawTimer=null,camFacing='user';let camZoom=0.5;
+function updateZoomLabel(){let t='';if(camZoom<=0.55)t='Мына видеодағыдай • Бас + иық + қол';else if(camZoom<=0.75)t='Бас + иық';else if(camZoom<=0.9)t='Жақын • Бет';else t='Өте жақын';$('zoomLabel').textContent=Math.round(camZoom*100)+'% • '+t;}
 function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
 async function startCamera(facing){
   stopCam();camFacing=facing;
@@ -184,12 +187,16 @@ async function startCamera(facing){
     await new Promise(res=>{if(v.videoWidth>0)res();else v.onloadedmetadata=()=>res()});
     $('camWrap').hidden=false;$('camRecBtn').disabled=false;
     $('camStartBtn').textContent='Камера қосылды ✅ ('+v.videoWidth+'x'+v.videoHeight+')';
-    $('makeStatus').textContent='Камера дайын! Телефонды тік ұста, бір қол созым жерде.';
+    $('makeStatus').textContent='Камера дайын! Телефонды 1 метр алысқа, көз деңгейіне қой.';
+    updateZoomLabel();
   }catch(e){alert('Камераға рұқсат беріңіз! Қате: '+e.message)}
 }
 $('camFrontBtn').onclick=()=>startCamera('user');
 $('camBackBtn').onclick=()=>startCamera('environment');
 $('camStartBtn').onclick=()=>startCamera(camFacing);
+$('zoomOutBtn').onclick=()=>{camZoom=Math.max(0.4,camZoom-0.1);updateZoomLabel();if(camStream)drawCamFrame($('camVideo'),$('tele').textContent);};
+$('zoomInBtn').onclick=()=>{camZoom=Math.min(1,camZoom+0.1);updateZoomLabel();if(camStream)drawCamFrame($('camVideo'),$('tele').textContent);};
+$('presetBtn').onclick=()=>{camZoom=0.5;updateZoomLabel();if(camStream)drawCamFrame($('camVideo'),$('tele').textContent);};
 function drawCamFrame(video,teleText){
   let vw=video.videoWidth||720,vh=video.videoHeight||1280;if(!vw||!vh)return;
   ctx.fillStyle='#000';ctx.fillRect(0,0,720,1280);
@@ -198,11 +205,11 @@ function drawCamFrame(video,teleText){
     let s1=Math.max(720/vw,1280/vh);
     ctx.drawImage(video,(720-vw*s1)/2,(1280-vh*s1)/2,vw*s1,vh*s1);
     ctx.restore();ctx.filter='none';
-    let s2=Math.min(720/vw,1280/vh);
+    let s2=Math.min(720/vw,1280/vh)*camZoom;
     let dw=vw*s2,dh=vh*s2;
     ctx.drawImage(video,(720-dw)/2,(1280-dh)/2,dw,dh);
   }else{
-    let scale=Math.max(720/vw,1280/vh);let dw=vw*scale,dh=vh*scale;
+    let scale=Math.max(720/vw,1280/vh)*camZoom;let dw=vw*scale,dh=vh*scale;
     ctx.drawImage(video,(720-dw)/2,(1280-dh)/2,dw,dh);
   }
   if(teleText){
