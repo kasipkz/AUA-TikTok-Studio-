@@ -37,8 +37,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 .ttIcon{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:none;font-size:20px;display:grid;place-items:center;padding:0}
 .ttIcon.active{background:#fff;color:#111}
 #ttTele{display:none}
-#ttZoom{position:absolute;left:8px;top:110px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.85}
-#ttZoom input{writing-mode:vertical-lr;direction:rtl;width:30px;height:90px;accent-color:#FE2C55}
+#ttZoom{position:absolute;left:8px;top:110px;z-index:5;display:flex;flex-direction:row;gap:6px;align-items:center}
 #ttZoom span{display:none}
 #ttBottom{position:absolute;left:0;right:0;bottom:0;padding:8px;z-index:5;background:linear-gradient(transparent,rgba(0,0,0,.7))}
 #ttRecBtn{width:60px;height:60px;border-radius:50%;background:#FE2C55;border:4px solid #fff;margin:auto;display:block;padding:0;font-size:22px}
@@ -81,7 +80,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <canvas id="cv" width="720" height="1280"></canvas>
 </div>
 <div id="camModeBox" hidden>
-<p class="hint">📱 <b>Толық экран!</b> 0.5x кең бұрыш - бас + дене түгел сияды! 🎤 <b>Ақ қорап + қара текст:</b> Оқып отырған сөз қызыл! Тексттің бәрі қораптың ішінде, қызылдан жоғары! <b>Қате тексеру:</b> Уақытты қате таңдасаң қызыл болып шығады! Жылдамдық: 0.5x 🐢 / 1x / 1.5x 🚀 / 2x ⚡. Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
+<p class="hint">📱 <b>Толық экран!</b> Камера зумы: <b>0.5x • Алыс</b> бас - дене түгел сияды! <b>1x • Жақын</b> бас - тек бас! Жоғарыдағы 0.5x/1x - текст жылдамдығы, камера емес! 🎤 <b>Ақ қорап + қара текст:</b> Оқып отырған сөз қызыл! <b>Қате тексеру:</b> Уақытты қате таңдасаң қызыл болып шығады! Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
 <div class="actions"><button class="primary" id="camStartBtn">📸 Камераны қосу</button></div>
 <div id="ttCam">
 <div id="ttProgress"></div>
@@ -91,6 +90,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <button class="ttIcon" id="ttRotateBtn">↻</button>
 <button class="ttIcon" id="ttTimerBtn">⏱</button>
 </div>
+<div style="position:absolute;top:58px;left:0;right:0;text-align:center;color:#fff;font-size:11px;font-weight:700;z-index:5">⬆️ Текст жылдамдығы</div>
 <div id="ttSpeedRow">
 <button class="ttIcon" id="sp05Btn">0.5x 🐢</button>
 <button class="ttIcon active" id="sp10Btn">1x ▶️</button>
@@ -100,7 +100,10 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <canvas id="ttCanvas" width="720" height="1280"></canvas>
 <video id="camVideo" autoplay playsinline muted style="display:none"></video>
 <div id="ttTele">Суфлер осында шығады</div>
-<div id="ttZoom"><span id="ttZoomLabel"></span><input id="ttZoomRange" type="range" min="5" max="30" value="5"><span>ЗУМ</span></div>
+<div id="ttZoom">
+<button class="ttIcon" id="zoom05Btn" style="width:auto;padding:0 10px;font-size:12px;height:34px;background:#fff;color:#111">0.5x • Алыс ✅</button>
+<button class="ttIcon" id="zoom10Btn" style="width:auto;padding:0 10px;font-size:12px;height:34px">1x • Жақын</button>
+</div>
 <div id="ttTimer">3</div>
 <div id="ttBottom">
 <button id="ttRecBtn">●</button>
@@ -299,6 +302,7 @@ async function startCamera(facing){
     let v=$('camVideo');v.srcObject=camStream;await v.play().catch(()=>{});
     await new Promise(res=>{if(v.videoWidth>0)res();else v.onloadedmetadata=()=>res()});
     $('ttCam').style.display='block';
+    ttZoom=0.5;
     try{
       let track=camStream.getVideoTracks()[0];
       let caps=track.getCapabilities&&track.getCapabilities();
@@ -323,7 +327,7 @@ function drawTTFrame(video,teleText){
   x.save();if(ttBeauty)x.filter='brightness(1.15) contrast(1.05) saturate(1.12)';else x.filter='none';
   x.translate(W/2,H/2);if(ttRotate)x.rotate(ttRotate*Math.PI/180);
   let coverScale=Math.max(W/ew,H/eh);
-  let scale=coverScale*ttZoom*1.6;
+  let scale=coverScale*ttZoom;
   x.drawImage(video,-vw*scale/2,-vh*scale/2,vw*scale,vh*scale);
   x.restore();x.filter='none';
   if(teleText && teleText.trim()){
@@ -371,10 +375,11 @@ $('ttBeautyBtn').onclick=(e)=>{ttBeauty=!ttBeauty;e.target.classList.toggle('act
 $('ttBeautyBtn').classList.add('active');
 $('ttRotateBtn').onclick=()=>{ttRotate=(ttRotate+90)%360;if(camStream)drawTTFrame($('camVideo'),$('lines').value);};
 $('ttTimerBtn').onclick=(e)=>{ttTimerOn=!ttTimerOn;e.target.classList.toggle('active',ttTimerOn);e.target.textContent=ttTimerOn?'⏱ 3s':'⏱';};
-$('ttZoomRange').oninput=(e)=>{ttZoom=e.target.value/10;};
+$('zoom05Btn').onclick=()=>{ ttZoom=0.5; $('zoom05Btn').style.background='#fff'; $('zoom05Btn').style.color='#111'; $('zoom10Btn').style.background='rgba(0,0,0,.55)'; $('zoom10Btn').style.color='#fff'; if(camStream) drawTTFrame($('camVideo'),$('lines').value); };
+$('zoom10Btn').onclick=()=>{ ttZoom=1; $('zoom10Btn').style.background='#fff'; $('zoom10Btn').style.color='#111'; $('zoom05Btn').style.background='rgba(0,0,0,.55)'; $('zoom05Btn').style.color='#fff'; if(camStream) drawTTFrame($('camVideo'),$('lines').value); };
 $('ttCam').addEventListener('dblclick',()=>{camFacing=camFacing==='user'?'environment':'user';startCamera(camFacing);});
 let lastPinch=0;
-$('ttCam').addEventListener('touchmove',(e)=>{if(e.touches.length===2){let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastPinch){let diff=(d-lastPinch)/200;ttZoom=Math.min(3,Math.max(0.5,ttZoom+diff));$('ttZoomRange').value=ttZoom*10;}lastPinch=d;}},{passive:true});
+$('ttCam').addEventListener('touchmove',(e)=>{if(e.touches.length===2){let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastPinch){let diff=(d-lastPinch)/200;ttZoom=Math.min(1,Math.max(0.5,ttZoom+diff));}lastPinch=d;}},{passive:true});
 $('ttCam').addEventListener('touchend',()=>{lastPinch=0;});
 async function startTTRecording(){
   let lines=splitTeleprompter($('lines').value);
