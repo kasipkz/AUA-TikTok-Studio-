@@ -33,7 +33,7 @@ a{color:#ff8da8}footer{text-align:center;color:var(--muted);font-size:12px;margi
 <nav id="nav"></nav>
 
 <section class="active">
-<h2>1. Бейне идеялары</h2><p class="hint">Тақырыпты енгізіңіз. Студия дайын идеялар ұсынады.</p>
+<h2>1. Бейне идеялары</h2><p class="hint">Тақырыпты енгізіңіз. AI дайын идеялар ұсынады.</p>
 <label>Тақырыбыңыз<input id="niche" placeholder="Мысалы: такси, той, сауда, ән, кеңес"></label>
 <div class="actions"><button class="primary" id="ideaBtn">5 идея ұсыну</button></div><div class="output" id="ideas">Идеялар осында шығады.</div>
 </section>
@@ -72,24 +72,45 @@ a{color:#ff8da8}footer{text-align:center;color:var(--muted);font-size:12px;margi
 </div>
 <div class="actions"><button class="primary" id="statsBtn">Сақтау және талдау</button></div><div class="output" id="report">Есеп осында шығады.</div><div class="output" id="history">Әзірге сақталған нәтиже жоқ.</div>
 </section>
-<footer>Бұл нұсқа браузерде жұмыс істейді. AI-мен толық автоматты жауап беру үшін кейін API қосуға болады.</footer>
+<footer>AI арқылы жұмыс істейді • AUA TikTok Студия</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const WORKER_URL='https://aua-tiktok-ai.fokuskadam.workers.dev/';
+async function askAI(prompt){
+  let res=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:prompt})});
+  let data=await res.json();
+  if(data.candidates && data.candidates[0]) return data.candidates[0].content.parts[0].text;
+  if(data.error) throw new Error(typeof data.error==='string'?data.error:JSON.stringify(data.error));
+  return JSON.stringify(data);
+}
 const tabs=['Идея','Сценарий','Бейне','Тексеру','Нәтиже'],sections=[...document.querySelectorAll('section')],nav=$('nav');
 tabs.forEach((t,i)=>{let b=document.createElement('button');b.className='tab'+(i===0?' active':'');b.textContent=t;b.onclick=()=>go(i);nav.append(b)});
 function go(i){sections.forEach((s,j)=>s.classList.toggle('active',i===j));[...nav.children].forEach((b,j)=>b.classList.toggle('active',i===j))}
 function safe(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('ideaBtn').onclick=()=>{let n=$('niche').value.trim();if(!n){$('niche').focus();return}let a=[
-`«${n}» туралы көпшілік біле бермейтін 3 пайдалы кеңес`,
-`«${n}» саласында жиі жіберілетін 3 қате`,
-`«${n}» туралы бір минутта түсіндіріп берейін`,
-`Көрерменге сұрақ: «${n}» жайлы сіз не ойлайсыз?`,
-`«${n}» тақырыбындағы бұрын және қазір айырмашылығы`
-];$('ideas').textContent=a.map((v,i)=>(i+1)+'. '+v+'\nАлғашқы 3 секунд: «Мынаны білмесеңіз, маңызды нәрсені өткізіп аласыз!»').join('\n\n')};
-$('scriptBtn').onclick=()=>{let i=$('idea').value.trim();if(!i){$('idea').focus();return}
-let t=`🎬 Тақырып: ${i}\n\n0–3 секунд — ІЛМЕК:\n«Тоқтай тұрыңыз! Мұны білу сізге пайдалы болуы мүмкін.»\n\n3–8 секунд — МӘСЕЛЕ:\nКөп адам осы тақырыпта бір нәрсені ескермей жатады.\n\n8–15 секунд — НЕГІЗГІ ОЙ:\n${i}. Қысқа әрі нақты мысал көрсетіп, пайдалы ақпарат беріңіз.\n\n15–20 секунд — ШАҚЫРУ:\n«Пайдалы болса, сақтап қойыңыз және пікірге ойыңызды жазыңыз!»\n\nТҮСІРУ КЕҢЕСІ:\nКамераға тіке қараңыз, алғашқы секундта негізгі мәселені айтыңыз. Кадрды жарық жерде түсіріңіз.\n\nМӘТІН:\nТоқтай тұрыңыз!\nМынаны біліп жүріңіз\nЕң маңызды кеңес\nОсыны қолданып көріңіз\nПайдалы болса, сақтаңыз\n\nСИПАТТАМА:\nСіз бұл туралы білдіңіз бе? Пікірге ойыңызды жазыңыз!\n#қазақша #пайдалыкеңес #қазақстан #tiktok`;
-$('script').textContent=t;let m=t.split('МӘТІН:')[1].split('СИПАТТАМА:')[0].trim();$('lines').value=m;$('caption').value=t.split('СИПАТТАМА:')[1].trim()};
+
+$('ideaBtn').onclick=async()=>{
+  let n=$('niche').value.trim();if(!n){$('niche').focus();return}
+  $('ideas').textContent='AI ойланып жатыр... ⏳';$('ideaBtn').disabled=true;
+  try{
+    let ai=await askAI(`Қазақша TikTok үшін "${n}" тақырыбына 5 қызықты видео идея жаз. Әр идея: тақырып + алғашқы 3 секундтағы ілмек. Қысқа, нақты жаз.`);
+    $('ideas').textContent=ai;
+  }catch(e){
+    $('ideas').textContent='AI істемеді: '+e.message+'\n\nШаблон:\n1. «'+n+'» туралы 3 пайдалы кеңес\n2. «'+n+'» саласында жиі жіберілетін 3 қате\n3. «'+n+'» туралы бір минутта түсіндір\n4. Көрерменге сұрақ: «'+n+'» жайлы не ойлайсыз?\n5. «'+n+'» бұрын және қазір';
+  }finally{$('ideaBtn').disabled=false;}
+};
+
+$('scriptBtn').onclick=async()=>{
+  let i=$('idea').value.trim();if(!i){$('idea').focus();return}
+  $('script').textContent='AI сценарий жазып жатыр... ⏳';$('scriptBtn').disabled=true;
+  try{
+    let ai=await askAI(`Қазақша TikTok сценарий жаз. Тақырып: "${i}". Құрылымы: 0-3 сек Ілмек, 3-8 сек Мәселе, 8-15 сек Негізгі ой, 15-20 сек Шақыру. Соңында Экран мәтіні (5 қысқа жол) + Сипаттама + хэштегтер.`);
+    $('script').textContent=ai;
+    if(ai.includes('СИПАТТАМА')) $('caption').value=ai.split('СИПАТТАМА')[1].trim().slice(0,500);
+  }catch(e){ $('script').textContent='AI істемеді: '+e.message; }
+  finally{ $('scriptBtn').disabled=false; }
+};
+
 const cv=$('cv'),ctx=cv.getContext('2d');let blob=null,ext='webm',url=null;
 function draw(txt,img,p){ctx.fillStyle='#151722';ctx.fillRect(0,0,720,1280);if(img){let s=Math.max(720/img.width,1280/img.height)*(1+p*.04),w=img.width*s,h=img.height*s;ctx.drawImage(img,(720-w)/2,(1280-h)/2,w,h);ctx.fillStyle='rgba(0,0,0,.52)';ctx.fillRect(0,0,720,1280)}
 ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=12;let words=txt.split(/\s+/),rows=[''];ctx.font='bold 58px system-ui';for(let word of words){let k=rows.length-1,test=(rows[k]+' '+word).trim();if(ctx.measureText(test).width>620&&rows[k])rows.push(word);else rows[k]=test}let start=640-(rows.length-1)*40;rows.forEach((r,i)=>ctx.fillText(r,360,start+i*82,640));ctx.shadowBlur=0}
