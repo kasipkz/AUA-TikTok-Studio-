@@ -56,7 +56,7 @@ footer{text-align:center;color:#888;font-size:12px;margin-top:16px}
 </section>
 
 <section>
-<h2>3. Бейне жасау</h2><p class="hint">Әр жол жеке кадр. Бір кадр — 3 секунд.</p>
+<h2>3. Бейне жасау</h2><p class="hint">Әр жол жеке кадр. Бір кадр — 3 секунд. Максимум 10 жол = 30 сек.</p>
 <label>Экрандағы мәтін<textarea id="lines" placeholder="Бірінші кадрдағы мәтін&#10;Екінші кадрдағы мәтін&#10;Үшінші кадрдағы мәтін"></textarea></label>
 <label>Фон суреттері (міндетті емес)<input id="pics" type="file" accept="image/*" multiple></label>
 <div class="actions"><button class="primary" id="makeBtn">Бейне жасау</button></div>
@@ -80,7 +80,7 @@ footer{text-align:center;color:#888;font-size:12px;margin-top:16px}
 <b>4.</b> Сипаттаманы осында көшіріп қой: <b>«Сипаттаманы көшіру»</b> бас<br>
 <b>5.</b> Төменде <b>«Черновик»</b> деп бас - жарияланбайды, сақталады ✅<br>
 <b>6.</b> Кейін TikTok қолданбасы → Профиль → Черновиктерден тауып жариялайсың<br><br>
-<small style="color:#666">Ескерту: Сайт TikTok-қа автоматты жариялай алмайды. TikTok осылай қауіпсіздік үшін жасаған.</small>
+<small style="color:#666">Маңызды: Галереядан «Поделиться» арқылы емес, TikTok-тың өзінен «+» арқылы жүкте. Болмаса «10 минуттан аспауы керек» деген қате шығады.</small>
 </div>
 <div class="actions" id="downloads" hidden><button class="primary" id="saveBtn">Бейнені жүктеу</button><button id="copyBtn" style="background:#EEF0F7">Сипаттаманы көшіру</button><a href="https://www.tiktok.com/upload" target="_blank" rel="noopener" style="flex:1;text-align:center;background:#111;color:#fff;padding:14px;border-radius:14px;text-decoration:none;font-weight:700">TikTok-қа өту ↗</a></div>
 </section>
@@ -156,6 +156,8 @@ draw('Мәтініңіз осында шығады',null,1);
 $('makeBtn').onclick=async()=>{
   let lines=$('lines').value.split('\n').map(x=>x.trim().replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').trim()).filter(Boolean);
   if(!lines.length){$('lines').focus();return}
+  if(lines.length>10){alert('Өте көп жол! Максимум 10 жол = 30 секунд. Артығын өшіріп тастаңыз. Қазір: '+lines.length+' жол = '+(lines.length*3)+' сек');return}
+  $('progText').textContent='Видео ұзақтығы: '+(lines.length*3)+' сек • '+lines.length+' кадр';
   if(!window.MediaRecorder||!cv.captureStream){$('makeStatus').textContent='Бұл браузер бейне жазуды қолдамайды. Chrome қолданыңыз.';return}
   $('makeBtn').disabled=true;
   let totalSec=lines.length*3;
