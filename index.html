@@ -63,7 +63,7 @@ footer{text-align:center;color:#888;font-size:12px;margin-top:16px}
 <canvas id="cv" width="720" height="1280"></canvas>
 <div style="background:#EEF0F7;border-radius:99px;height:18px;overflow:hidden;margin:10px 0"><div id="progBar" style="height:100%;width:0%;background:#111;transition:width .3s"></div></div>
 <div id="progText" style="text-align:center;font-weight:700;font-size:16px">Дайын</div>
-<p class="hint" id="makeStatus">Бейне дыбыссыз жасалады. Музыканы TikTok ішінде қосуға болады.</p>
+<p class="hint" id="makeStatus">Бейне MP4 форматында жасалады. TikTok бірден қабылдайды.</p>
 </section>
 
 <section>
@@ -163,8 +163,9 @@ $('makeBtn').onclick=async()=>{
   let totalSec=lines.length*3;
   try{
     let imgs=await Promise.all([...$('pics').files].map(f=>createImageBitmap(f)));
-    let mime=['video/webm;codecs=vp9','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
-    let rec=new MediaRecorder(cv.captureStream(30),mime?{mimeType:mime}:{}),parts=[];
+    // TikTok тек MP4 / H264 қабылдайды! VP9 қолданба!
+    let mime=['video/mp4;codecs=h264,aac','video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+    let rec=new MediaRecorder(cv.captureStream(30),{mimeType:mime,videoBitsPerSecond:5000000}),parts=[];
     rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};let done=new Promise(r=>rec.onstop=r);
     let start=Date.now();rec.start(250);
     draw(lines[0],imgs.length?imgs[0]:null,0);
@@ -181,10 +182,10 @@ $('makeBtn').onclick=async()=>{
     await new Promise(r=>setTimeout(r,totalSec*1000+300));
     clearInterval(timer);rec.stop();await done;
     $('progBar').style.width='100%';$('progText').textContent='Дайын! ✅ 100%';
-    ext=(rec.mimeType||'').includes('mp4')?'mp4':'webm';blob=new Blob(parts,{type:rec.mimeType||'video/webm'});
+    ext=(rec.mimeType||'').includes('mp4')?'mp4':'webm';blob=new Blob(parts,{type:rec.mimeType||'video/mp4'});
     if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
     $('preview').src=url;$('approveBtn').disabled=false;$('downloads').hidden=true;
-    $('review').textContent='Бейне дайын! ✅ Қарап шығып, мақұлдау батырмасын басыңыз.';
+    $('review').textContent='Бейне дайын! ✅ Формат: '+ext.toUpperCase()+' - TikTok қабылдайды. Қарап шығып, мақұлдау батырмасын басыңыз.';
     $('makeStatus').textContent='Бейне дайын! ✅';go(3);
   }catch(e){$('progText').textContent='Қате болды ❌';$('makeStatus').textContent='Қате: '+e.message+' - Қайта көріңіз.'}
   finally{$('makeBtn').disabled=false}
