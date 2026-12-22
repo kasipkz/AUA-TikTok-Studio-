@@ -31,7 +31,6 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 .statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.statgrid>div{background:#F6F7FB;border-radius:12px;padding:8px}
 .modeBtn{flex:1;background:#EEF0F7}.modeBtn.active{background:#111;color:#fff}
 .spec{background:#E8F5E9;border:2px solid #4CAF50;border-radius:12px;padding:10px;font-size:13px;margin-top:10px}
-/* TikTok камерасы */
 #ttCam{position:relative;width:100%;max-width:400px;margin:14px auto;background:#000;border-radius:20px;overflow:hidden;aspect-ratio:9/16;display:none}
 #ttCam canvas{width:100%;height:100%;margin:0;border-radius:0;object-fit:cover}
 #ttTop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:12px;z-index:5}
@@ -64,7 +63,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button class="primary" id="scriptBtn">Сценарий құрастыру</button></div><div class="output" id="script">Сценарий осында шығады.</div>
 </section>
 <section>
-<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 720 x 1280 • 9:16 • MP4 • TikTok камерасындай</p>
+<h2>3. Бейне жасау</h2><p class="hint">TikTok: 720 x 1280 • 9:16 • MP4 • Зум 0.6x - алыс, сыртта түсіруге арналған</p>
 <div class="actions"><button id="modeText" class="modeBtn active">📝 Мәтінді видео</button><button id="modeCam" class="modeBtn">📸 TikTok камерасы</button></div>
 <label>Экрандағы мәтін / Суфлер мәтіні<textarea id="lines" placeholder="Бірінші кадрдағы мәтін&#10;Екінші кадрдағы мәтін&#10;Үшінші кадрдағы мәтін"></textarea></label>
 <div id="textModeBox">
@@ -73,20 +72,20 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <canvas id="cv" width="720" height="1280"></canvas>
 </div>
 <div id="camModeBox" hidden>
-<p class="hint">📱 <b>TikTok-тағыдай:</b> Экранды 2 рет бас = камера ауысады • Оң жақтағы жүгірткі = зум • ✨ = сұлулық • ⏱ = 3 сек таймер</p>
+<p class="hint">📱 <b>Сыртта, қолды созып түсіруге арналған:</b> Зум әдепкіде 0.6x - алыс! Адам кішкентай, фон көрінеді. Экранды 2 рет бас = камера ауысады • Оң жақтағы жүгірткі = зум • ✨ = сұлулық • ⏱ = 3 сек таймер</p>
 <div class="actions"><button class="primary" id="camStartBtn">📸 TikTok камерасын қосу</button></div>
 <div id="ttCam">
 <div id="ttProgress"></div>
 <div id="ttTop">
-<button class="ttIcon" id="ttFlipBtn" title="Камера ауыстыру">🔄</button>
-<button class="ttIcon" id="ttBeautyBtn" title="Сұлулық">✨</button>
-<button class="ttIcon" id="ttRotateBtn" title="Бұру">↻</button>
-<button class="ttIcon" id="ttTimerBtn" title="Таймер">⏱</button>
+<button class="ttIcon" id="ttFlipBtn">🔄</button>
+<button class="ttIcon" id="ttBeautyBtn">✨</button>
+<button class="ttIcon" id="ttRotateBtn">↻</button>
+<button class="ttIcon" id="ttTimerBtn">⏱</button>
 </div>
 <canvas id="ttCanvas" width="720" height="1280"></canvas>
 <video id="camVideo" autoplay playsinline muted style="display:none"></video>
 <div id="ttTele">Суфлер осында шығады</div>
-<div id="ttZoom"><span id="ttZoomLabel">1.0x</span><input id="ttZoomRange" type="range" min="10" max="30" value="10"><span>ЗУМ</span></div>
+<div id="ttZoom"><span id="ttZoomLabel">0.6x • Алыс</span><input id="ttZoomRange" type="range" min="5" max="30" value="6"><span>ЗУМ</span></div>
 <div id="ttTimer">3</div>
 <div id="ttBottom">
 <button id="ttRecBtn">●</button>
@@ -96,9 +95,9 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button id="camStopBtn" style="background:#EEF0F7" disabled>⏹ Тоқтату</button></div>
 <div style="background:#EEF0F7;border-radius:99px;height:18px;overflow:hidden;margin:10px 0"><div id="progBar" style="height:100%;width:0%;background:#FE2C55"></div></div>
 <div id="progText" style="text-align:center;font-weight:700">Дайын</div>
-<p class="hint" id="makeStatus">TikTok камерасындай - толық экран, зум, сұлулық.</p>
+<p class="hint" id="makeStatus">TikTok камерасындай - алыс зум, толық экран.</p>
 </div>
-<div class="spec">✅ TikTok камерасы: <b>Толық экран</b> • Зум 1x-3x • Сұлулық ✨ • Таймер ⏱ • 720x1280</div>
+<div class="spec">✅ TikTok камерасы: <b>0.6x Алыс</b> • Толық экран • Зум 0.5x-3x • Сұлулық ✨ • Таймер ⏱ • 720x1280</div>
 </section>
 <section>
 <h2>4. Тексеру және сақтау</h2><p class="hint">Бейнені қарап, сипаттамасын дайындаңыз.</p>
@@ -202,9 +201,8 @@ $('makeBtn').onclick=async()=>{
   }catch(e){$('progText').textContent='Қате';$('makeStatus').textContent='Қате: '+e.message}
   finally{$('makeBtn').disabled=false}
 };
-// ===== TikTok КАМЕРАСЫ =====
 let camStream=null,camRec=null,camParts=[],camTimer=null,camStartTime=0,camDrawTimer=null,camFacing='user';
-let ttZoom=1, ttBeauty=true, ttRotate=0, ttTimerOn=false, ttRecording=false;
+let ttZoom=0.6, ttBeauty=true, ttRotate=0, ttTimerOn=false, ttRecording=false;
 const ttCv=$('ttCanvas'), ttCtx=ttCv.getContext('2d');
 function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
 async function startCamera(facing){
@@ -215,40 +213,44 @@ async function startCamera(facing){
     let v=$('camVideo');v.srcObject=camStream;await v.play().catch(()=>{});
     await new Promise(res=>{if(v.videoWidth>0)res();else v.onloadedmetadata=()=>res()});
     $('ttCam').style.display='block';
-    $('camStartBtn').textContent='Камера қосылды ✅ ('+v.videoWidth+'x'+v.videoHeight+') • TikTok-тай';
-    // Көлденең болса өзі бұрады
+    $('camStartBtn').textContent='Камера қосылды ✅ ('+v.videoWidth+'x'+v.videoHeight+') • 0.6x Алыс';
     if(v.videoWidth>v.videoHeight && ttRotate===0) ttRotate=90;
     if(window.ttPreview)clearInterval(window.ttPreview);
     window.ttPreview=setInterval(()=>{
       if(camStream && !$('camModeBox').hidden){
         let lines=$('lines').value.split('\n').map(x=>x.trim()).filter(Boolean);
-        let cur=lines.length?lines[Math.min(Math.floor((Date.now()-camStartTime)/3000)||0,lines.length-1)]:'';
+        let cur=lines.length?lines[0]:'';
         if(!ttRecording) drawTTFrame($('camVideo'),cur);
       }
     },33);
   }catch(e){alert('Камераға рұқсат беріңіз! Қате: '+e.message)}
 }
 $('camStartBtn').onclick=()=>startCamera(camFacing);
-// TikTok-тай сурет салу: толық экран + сұлулық + зум + бұру
 function drawTTFrame(video,teleText){
   let vw=video.videoWidth||720,vh=video.videoHeight||1280;if(!vw||!vh)return;
-  let c=ttRecording?ttCv:$('ttCanvas');
-  let x=c.getContext('2d');
-  x.save();
+  let x=ttCtx;
   x.fillStyle='#000';x.fillRect(0,0,720,1280);
-  // Сұлулық фильтры - TikTok-тағыдай: жарық + тегіс
-  if(ttBeauty) x.filter='brightness(1.15) contrast(1.05) saturate(1.12) blur(0.4px)';
-  else x.filter='none';
-  x.translate(360,640);
-  if(ttRotate) x.rotate(ttRotate*Math.PI/180);
   let isRot=(ttRotate===90||ttRotate===270);
   let ew=isRot?vh:vw, eh=isRot?vw:vh;
-  // TikTok-тағыдай COVER - толық экран, қара жолақ жоқ!
-  let scale=Math.max(720/ew,1280/eh)*ttZoom;
-  let dw=vw*scale, dh=vh*scale;
-  x.drawImage(video,-dw/2,-dh/2,dw,dh);
-  x.restore();x.filter='none';
-  // Суфлер - TikTok жазуы сияқты төменде
+  if(ttZoom<1){
+    x.save();x.filter='blur(30px) brightness(0.6)';
+    x.translate(360,640);if(ttRotate)x.rotate(ttRotate*Math.PI/180);
+    let bgScale=Math.max(720/ew,1280/eh);
+    x.drawImage(video,-vw*bgScale/2,-vh*bgScale/2,vw*bgScale,vh*bgScale);
+    x.restore();
+    x.save();if(ttBeauty)x.filter='brightness(1.15) contrast(1.05) saturate(1.12)';else x.filter='none';
+    x.translate(360,640);if(ttRotate)x.rotate(ttRotate*Math.PI/180);
+    let scale=Math.min(720/ew,1280/eh)*ttZoom*1.4;
+    x.drawImage(video,-vw*scale/2,-vh*scale/2,vw*scale,vh*scale);
+    x.restore();
+  }else{
+    x.save();if(ttBeauty)x.filter='brightness(1.15) contrast(1.05) saturate(1.12) blur(0.4px)';else x.filter='none';
+    x.translate(360,640);if(ttRotate)x.rotate(ttRotate*Math.PI/180);
+    let scale=Math.max(720/ew,1280/eh)*ttZoom;
+    x.drawImage(video,-vw*scale/2,-vh*scale/2,vw*scale,vh*scale);
+    x.restore();
+  }
+  x.filter='none';
   if(teleText && teleText.trim()){
     x.font='bold 38px system-ui';let words=teleText.split(/\s+/),rows=[''];
     for(let w of words){let k=rows.length-1,t=(rows[k]+' '+w).trim();if(x.measureText(t).width>620&&rows[k])rows.push(w);else rows[k]=t}
@@ -257,25 +259,21 @@ function drawTTFrame(video,teleText){
     let start=1280-140-boxH/2-(rows.length-1)*26;rows.forEach((r,i)=>x.fillText(r,360,start+i*52,620));
   }
 }
-// TikTok басқаруы
 $('ttFlipBtn').onclick=()=>{camFacing=camFacing==='user'?'environment':'user';startCamera(camFacing);};
 $('ttBeautyBtn').onclick=(e)=>{ttBeauty=!ttBeauty;e.target.classList.toggle('active',ttBeauty);};
 $('ttBeautyBtn').classList.add('active');
 $('ttRotateBtn').onclick=()=>{ttRotate=(ttRotate+90)%360;if(camStream)drawTTFrame($('camVideo'),$('ttTele').textContent);};
 $('ttTimerBtn').onclick=(e)=>{ttTimerOn=!ttTimerOn;e.target.classList.toggle('active',ttTimerOn);e.target.textContent=ttTimerOn?'⏱ 3s':'⏱';};
-$('ttZoomRange').oninput=(e)=>{ttZoom=e.target.value/10;$('ttZoomLabel').textContent=ttZoom.toFixed(1)+'x';};
-// Экранды 2 рет бас = камера ауысады - TikTok-тағыдай!
+$('ttZoomRange').oninput=(e)=>{ttZoom=e.target.value/10;let lbl=ttZoom<1?' • Алыс':ttZoom<=1?' • Қалыпты':' • Жақын';$('ttZoomLabel').textContent=ttZoom.toFixed(1)+'x'+lbl;};
 $('ttCam').addEventListener('dblclick',()=>{camFacing=camFacing==='user'?'environment':'user';startCamera(camFacing);});
-// Pinch зум - 2 саусақпен
 let lastPinch=0;
-$('ttCam').addEventListener('touchmove',(e)=>{if(e.touches.length===2){let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastPinch){let diff=(d-lastPinch)/200;ttZoom=Math.min(3,Math.max(1,ttZoom+diff));$('ttZoomRange').value=ttZoom*10;$('ttZoomLabel').textContent=ttZoom.toFixed(1)+'x';}lastPinch=d;}},{passive:true});
+$('ttCam').addEventListener('touchmove',(e)=>{if(e.touches.length===2){let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastPinch){let diff=(d-lastPinch)/200;ttZoom=Math.min(3,Math.max(0.5,ttZoom+diff));$('ttZoomRange').value=ttZoom*10;$('ttZoomLabel').textContent=ttZoom.toFixed(1)+'x';}lastPinch=d;}},{passive:true});
 $('ttCam').addEventListener('touchend',()=>{lastPinch=0;});
 async function startTTRecording(){
   let lines=$('lines').value.split('\n').map(x=>x.trim()).filter(Boolean);
   if(!lines.length){alert('Алдымен суфлер мәтінін жазыңыз!');$('lines').focus();return}
   if(lines.length>10){alert('Максимум 10 жол');return}
   if(!camStream){alert('Алдымен Камераны қосу бас!');return}
-  // Таймер 3-2-1 - TikTok-тағыдай!
   if(ttTimerOn){
     let tEl=$('ttTimer');tEl.style.display='block';
     for(let n=3;n>=1;n--){tEl.textContent=n;await new Promise(r=>setTimeout(r,700));}
