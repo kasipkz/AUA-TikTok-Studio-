@@ -35,7 +35,6 @@ button:disabled{opacity:.5}
 canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:contain;background:#111;border-radius:14px;margin:14px auto}
 .statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.statgrid>div{background:#F6F7FB;border-radius:12px;padding:8px}
 footer{text-align:center;color:#888;font-size:12px;margin-top:16px}
-.likeBtn{background:#111!important;color:#fff!important;padding:10px 5px!important;min-width:70px!important}
 </style>
 </head>
 <body>
@@ -51,8 +50,8 @@ footer{text-align:center;color:#888;font-size:12px;margin-top:16px}
 </section>
 
 <section>
-<h2>2. Сценарий</h2><p class="hint">Идеяны таңдаңыз немесе "2 ұнады" деп жазыңыз.</p>
-<label>Таңдаған идея<textarea id="idea" placeholder="Мысалы: 2 ұнады"></textarea></label>
+<h2>2. Сценарий</h2><p class="hint">1-беттен идеяны көшіріп, осында қойыңыз.</p>
+<label>Таңдаған идея<textarea id="idea" placeholder="Таңдаған идеяңызды көшіріп қойыңыз..."></textarea></label>
 <div class="actions"><button class="primary" id="scriptBtn">Сценарий құрастыру</button></div><div class="output" id="script">Сценарий осында шығады.</div>
 </section>
 
@@ -61,7 +60,10 @@ footer{text-align:center;color:#888;font-size:12px;margin-top:16px}
 <label>Экрандағы мәтін<textarea id="lines" placeholder="Бірінші кадрдағы мәтін&#10;Екінші кадрдағы мәтін&#10;Үшінші кадрдағы мәтін"></textarea></label>
 <label>Фон суреттері (міндетті емес)<input id="pics" type="file" accept="image/*" multiple></label>
 <div class="actions"><button class="primary" id="makeBtn">Бейне жасау</button></div>
-<canvas id="cv" width="720" height="1280"></canvas><p class="hint" id="makeStatus">Бейне дыбыссыз жасалады. Музыканы TikTok ішінде қосуға болады.</p>
+<canvas id="cv" width="720" height="1280"></canvas>
+<div style="background:#EEF0F7;border-radius:99px;height:18px;overflow:hidden;margin:10px 0"><div id="progBar" style="height:100%;width:0%;background:#111;transition:width .3s"></div></div>
+<div id="progText" style="text-align:center;font-weight:700;font-size:16px">Дайын</div>
+<p class="hint" id="makeStatus">Бейне дыбыссыз жасалады. Музыканы TikTok ішінде қосуға болады.</p>
 </section>
 
 <section>
@@ -89,12 +91,10 @@ footer{text-align:center;color:#888;font-size:12px;margin-top:16px}
 <script>
 const $=id=>document.getElementById(id);
 let WORKER_URL=localStorage.getItem('aua_worker')||'https://aua-tiktok-ai.fokuskadam.workers.dev/';
-$('workerUrl').value=WORKER_URL;
-$('workerUrl').onchange=()=>{WORKER_URL=$('workerUrl').value.trim()||WORKER_URL;localStorage.setItem('aua_worker',WORKER_URL);};
-let lastIdeas=[];try{lastIdeas=JSON.parse(localStorage.getItem('aua_last_ideas')||'[]')}catch(e){lastIdeas=[]}
+if($('workerUrl')) $('workerUrl').value=WORKER_URL;
 async function askAI(prompt){
   let res=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:prompt})});
-  let txt=await res.text();let data;try{data=JSON.parse(txt)}catch(e){throw new Error('Google көп адам, 1 минут күтіп қайта басыңыз! (524)') }
+  let txt=await res.text();let data;try{data=JSON.parse(txt)}catch(e){throw new Error('Google көп адам, 1 минут күтіп қайта басыңыз! (524)')}
   if(data.candidates&&data.candidates[0]) return data.candidates[0].content.parts[0].text;
   if(data.error) throw new Error(data.error+' | '+(data.details||''));
   return txt;
@@ -109,15 +109,23 @@ $('ideaBtn').onclick=async()=>{
   try{
     let ai=await askAI(`Қазақша TikTok үшін "${n}" тақырыбына 5 қызықты видео идея жаз. Әр идея: тақырып + алғашқы 3 секундтағы ілмек. Қысқа, нақты жаз.`);
     $('ideas').textContent=ai;
-    lastIdeas=ai.split('\n').filter(l=>/^\s*[1-5][\.\)\-]/.test(l)).map(cleanIdea);
-    try{localStorage.setItem('aua_last_ideas',JSON.stringify(lastIdeas))}catch(e){}
-    if(lastIdeas.length){let btns=document.createElement('div');btns.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:12px';
-      lastIdeas.forEach((ideaTxt,k)=>{let b=document.createElement('button');b.className='likeBtn';b.textContent=(k+1)+' ұнады ❤️';b.onclick=()=>{$('idea').value=ideaTxt;go(1);$('scriptBtn').click()};btns.append(b)});$('ideas').append(btns)}
+    let lastIdeas=ai.split('\n').filter(l=>/^\s*[1-5][\.\)\-]/.test(l)).map(cleanIdea);
+    if(lastIdeas.length){
+      let list=document.createElement('div');
+      lastIdeas.forEach((ideaTxt,k)=>{
+        let row=document.createElement('div');
+        row.style.cssText='display:flex;gap:8px;align-items:center;background:#fff;border:2px solid #E2E5EF;border-radius:14px;padding:10px;margin-top:10px';
+        let txt=document.createElement('div');txt.style.cssText='flex:1;font-size:14px';txt.textContent=(k+1)+'. '+ideaTxt;
+        let b=document.createElement('button');b.textContent='Көшіру 📋';b.style.cssText='background:#111;color:#fff;border:none;border-radius:10px;padding:10px 12px;min-width:90px;font-weight:700';
+        b.onclick=async()=>{try{await navigator.clipboard.writeText(ideaTxt)}catch(e){} b.textContent='Көшірілді ✅';setTimeout(()=>b.textContent='Көшіру 📋',2000)};
+        row.append(txt,b);list.append(row);
+      });
+      $('ideas').append(list);
+    }
   }catch(e){$('ideas').textContent='AI істемеді: '+e.message}finally{$('ideaBtn').disabled=false}
 };
 $('scriptBtn').onclick=async()=>{
   let raw=$('idea').value.trim();if(!raw){$('idea').focus();return}
-  if(raw.length<20){let m=raw.match(/(\d)/);if(m){let idx=parseInt(m[1])-1;if(lastIdeas[idx]){raw=lastIdeas[idx];$('idea').value=raw}}}
   $('script').textContent='AI сценарий жазып жатыр... ⏳';$('scriptBtn').disabled=true;
   try{
     let ai=await askAI(`Қазақша TikTok сценарий жаз. Тақырып: "${raw}". Құрылымы: 0-3 сек Ілмек, 3-8 сек Мәселе, 8-15 сек Негізгі ой, 15-20 сек Шақыру. Соңында Экран мәтіні: деп 5 қысқа жол жаз. Сосын СИПАТТАМА: деп сипаттама + хэштегтер жаз.`);
@@ -135,17 +143,35 @@ $('makeBtn').onclick=async()=>{
   let lines=$('lines').value.split('\n').map(x=>x.trim().replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').trim()).filter(Boolean);
   if(!lines.length){$('lines').focus();return}
   if(!window.MediaRecorder||!cv.captureStream){$('makeStatus').textContent='Бұл браузер бейне жазуды қолдамайды. Chrome қолданыңыз.';return}
-  $('makeBtn').disabled=true;$('makeStatus').textContent='Бейне жасалып жатыр... 0/'+lines.length+' кадр ⏳';
+  $('makeBtn').disabled=true;
+  let totalSec=lines.length*3;
   try{
     let imgs=await Promise.all([...$('pics').files].map(f=>createImageBitmap(f)));
     let mime=['video/webm;codecs=vp9','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
     let rec=new MediaRecorder(cv.captureStream(30),mime?{mimeType:mime}:{}),parts=[];
     rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};let done=new Promise(r=>rec.onstop=r);
-    let start=performance.now();rec.start(250);
-    await new Promise(resolve=>{function tick(now){let elapsed=(now-start)/3000,index=Math.floor(elapsed);if(index>=lines.length){resolve();return}$('makeStatus').textContent='Жасалып жатыр... '+(index+1)+'/'+lines.length+' кадр ⏳';draw(lines[index],imgs.length?imgs[index%imgs.length]:null,elapsed-index);requestAnimationFrame(tick)}requestAnimationFrame(tick)});
-    rec.stop();await done;ext=(rec.mimeType||'').includes('mp4')?'mp4':'webm';blob=new Blob(parts,{type:rec.mimeType||'video/webm'});
-    if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('preview').src=url;$('approveBtn').disabled=false;$('downloads').hidden=true;$('review').textContent='Бейне дайын! ✅ Қарап шығып, мақұлдау батырмасын басыңыз.';$('makeStatus').textContent='Бейне дайын! ✅';go(3);
-  }catch(e){$('makeStatus').textContent='Қате: '+e.message}finally{$('makeBtn').disabled=false}
+    let start=Date.now();rec.start(250);
+    draw(lines[0],imgs.length?imgs[0]:null,0);
+    let timer=setInterval(()=>{
+      let elapsed=(Date.now()-start)/1000;
+      let idx=Math.floor(elapsed/3);
+      let pct=Math.min(100,Math.floor(elapsed/totalSec*100));
+      $('progBar').style.width=pct+'%';
+      if(idx>=lines.length){clearInterval(timer);$('progText').textContent='Аяқталып жатыр... ✅';return}
+      $('progText').textContent=pct+'% • '+(idx+1)+'/'+lines.length+' кадр • қалды '+Math.ceil(totalSec-elapsed)+' сек';
+      $('makeStatus').textContent='Бейне жасалып жатыр, бетті жаппаңыз! ⏳';
+      draw(lines[idx],imgs.length?imgs[idx%imgs.length]:null,(elapsed%3)/3);
+    },200);
+    await new Promise(r=>setTimeout(r,totalSec*1000+300));
+    clearInterval(timer);rec.stop();await done;
+    $('progBar').style.width='100%';$('progText').textContent='Дайын! ✅ 100%';
+    ext=(rec.mimeType||'').includes('mp4')?'mp4':'webm';blob=new Blob(parts,{type:rec.mimeType||'video/webm'});
+    if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
+    $('preview').src=url;$('approveBtn').disabled=false;$('downloads').hidden=true;
+    $('review').textContent='Бейне дайын! ✅ Қарап шығып, мақұлдау батырмасын басыңыз.';
+    $('makeStatus').textContent='Бейне дайын! ✅';go(3);
+  }catch(e){$('progText').textContent='Қате болды ❌';$('makeStatus').textContent='Қате: '+e.message+' - Қайта көріңіз.'}
+  finally{$('makeBtn').disabled=false}
 };
 $('checkBtn').onclick=()=>{let l=$('lines').value.trim(),c=$('caption').value.trim(),issues=[];if(!l)issues.push('Экран мәтіні бос.');if(!c)issues.push('Сипаттама жазылмаған.');if(l.length>500)issues.push('Экран мәтінін қысқартқан дұрыс.');if(!/[#]/.test(c))issues.push('Хэштег қосуға болады.');$('review').textContent=issues.length?'Тексеру:\n• '+issues.join('\n• '):'Мәтін дайын көрінеді.'};
 $('approveBtn').onclick=()=>{if(!blob)return;$('downloads').hidden=false;$('review').textContent='Бейне мақұлданды. Енді жүктеп алып, TikTok-қа жариялай аласыз.'};
