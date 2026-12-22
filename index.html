@@ -81,7 +81,7 @@ async function askAI(prompt){
   let res=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:prompt})});
   let data=await res.json();
   if(data.candidates && data.candidates[0]) return data.candidates[0].content.parts[0].text;
-  if(data.error) throw new Error(typeof data.error==='string'?data.error:JSON.stringify(data.error));
+  if(data.error) throw new Error(data.error + ' | ' + (data.details || ''));
   return JSON.stringify(data);
 }
 const tabs=['Идея','Сценарий','Бейне','Тексеру','Нәтиже'],sections=[...document.querySelectorAll('section')],nav=$('nav');
@@ -96,7 +96,7 @@ $('ideaBtn').onclick=async()=>{
     let ai=await askAI(`Қазақша TikTok үшін "${n}" тақырыбына 5 қызықты видео идея жаз. Әр идея: тақырып + алғашқы 3 секундтағы ілмек. Қысқа, нақты жаз.`);
     $('ideas').textContent=ai;
   }catch(e){
-    $('ideas').textContent='AI істемеді: '+e.message+'\n\nШаблон:\n1. «'+n+'» туралы 3 пайдалы кеңес\n2. «'+n+'» саласында жиі жіберілетін 3 қате\n3. «'+n+'» туралы бір минутта түсіндір\n4. Көрерменге сұрақ: «'+n+'» жайлы не ойлайсыз?\n5. «'+n+'» бұрын және қазір';
+    $('ideas').textContent='AI істемеді: '+e.message;
   }finally{$('ideaBtn').disabled=false;}
 };
 
