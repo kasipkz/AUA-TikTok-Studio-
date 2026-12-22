@@ -66,9 +66,10 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button class="primary" id="scriptBtn">Сценарий құрастыру</button></div><div class="output" id="script">Сценарий осында шығады.</div>
 </section>
 <section>
-<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 1080 x 1920 • 9:16 • MP4 • 0.5x кең бұрыш • 3 минут • Толық экран</p>
+<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 1080 x 1920 • 9:16 • MP4 • 0.5x кең бұрыш • 3 минут • Толық экран • Караоке суфлер</p>
 <div class="actions"><button id="modeText" class="modeBtn active">📝 Мәтінді видео</button><button id="modeCam" class="modeBtn">📸 Камера</button></div>
-<label>Экрандағы мәтін / Суфлер мәтіні<textarea id="lines" placeholder="Бірінші кадрдағы мәтін&#10;Екінші кадрдағы мәтін&#10;Үшінші кадрдағы мәтін"></textarea></label>
+<label>Суфлер мәтіні - 3 минутқа дейін (ұзын әңгіме жаз!)<textarea id="lines" rows="8" maxlength="3000" placeholder="3 минуттық әңгімеңді түгел жаз... Мысалы: Сәлем достар! Бүгін сендерге... Оны сайт өзі кішкентай бөліктерге бөліп, караоке сияқты жылжытып отырады!"></textarea></label>
+<div class="hint" id="linesCount">0 / 3000 әріп • 0 бөлік</div>
 <label>Видео ұзақтығы<select id="vidDur"><option value="30">30 секунд</option><option value="60">1 минут</option><option value="180" selected>3 минут</option></select></label>
 <label>Видео сапасы - телефонның настройкасындай:</label>
 <div class="qualRow"><button id="q1080Btn" class="active">1080P / 30fps ✅</button><button id="q720Btn">720P / 30fps</button></div>
@@ -79,7 +80,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <canvas id="cv" width="1080" height="1920"></canvas>
 </div>
 <div id="camModeBox" hidden>
-<p class="hint">📱 <b>Толық экран - жоғарысы бос емес!</b> 0.5x кең бұрыш - адам алыста, айнала түгел көрінеді. Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
+<p class="hint">📱 <b>Толық экран - жоғарысы бос емес!</b> 0.5x кең бұрыш - адам алыста, айнала көрінеді. 🎤 <b>Караоке суфлер:</b> мәтін ақырын жоғары жылжиды, оқып отырған жол сары! Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
 <div class="actions"><button class="primary" id="camStartBtn">📸 Камераны қосу</button></div>
 <div id="ttCam">
 <div id="ttProgress"></div>
@@ -102,9 +103,9 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button id="camStopBtn" style="background:#EEF0F7" disabled>⏹ Тоқтату</button></div>
 <div style="background:#EEF0F7;border-radius:99px;height:18px;overflow:hidden;margin:10px 0"><div id="progBar" style="height:100%;width:0%;background:#FE2C55"></div></div>
 <div id="progText" style="text-align:center;font-weight:700">Дайын</div>
-<p class="hint" id="makeStatus">1080P • Толық экран • Жоғарысы бос емес.</p>
+<p class="hint" id="makeStatus">1080P • Толық экран • Караоке суфлер • 3 минут.</p>
 </div>
-<div class="spec">✅ <b id="specSize">1080 x 1920</b> • 9:16 • MP4 • <b>0.5x кең бұрыш</b> • Толық экран • 3 минут</div>
+<div class="spec">✅ <b id="specSize">1080 x 1920</b> • 9:16 • MP4 • <b>0.5x кең бұрыш</b> • Толық экран • 3 минут • Караоке суфлер</div>
 </section>
 <section>
 <h2>4. Тексеру және сақтау</h2><p class="hint">Бейнені қарап, сипаттамасын дайындаңыз.</p>
@@ -124,8 +125,6 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let WORKER_URL='https://aua-tiktok-ai.fokuskadam.workers.dev/';
-// Видео сапасы - телефонның настройкасындай: 1080P / 720P
 let VID_W=1080, VID_H=1920, VID_BITRATE=4000000;
 function setQuality(w){
   VID_W=w;VID_H=w*16/9;VID_BITRATE=w===1080?4000000:2500000;
@@ -142,6 +141,23 @@ function setQuality(w){
 }
 $('q1080Btn').onclick=()=>setQuality(1080);
 $('q720Btn').onclick=()=>setQuality(720);
+// Суфлер: ұзын мәтінді 3 минутқа бөлу - 1 бөлік = ~10 сөз
+function splitTeleprompter(raw){
+  let paras=(raw||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  let chunks=[];
+  paras.forEach(p=>{
+    let words=p.split(/\s+/).filter(Boolean);
+    for(let i=0;i<words.length;i+=10){ chunks.push(words.slice(i,i+10).join(' ')); }
+  });
+  return chunks;
+}
+function updateLinesCount(){
+  let v=$('lines').value||'';let chunks=splitTeleprompter(v);
+  let total=parseInt($('vidDur').value)||180;
+  let per=chunks.length? (total/chunks.length).toFixed(1):'0';
+  $('linesCount').textContent=v.length+' / 3000 әріп • '+chunks.length+' бөлік • 1 бөлік ~'+per+' сек • Барлығы '+total+' сек = '+(total/60)+' мин';
+}
+let WORKER_URL='https://aua-tiktok-ai.fokuskadam.workers.dev/';
 async function askAI(prompt){
   let res=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:prompt})});
   let txt=await res.text();let data;try{data=JSON.parse(txt)}catch(e){throw new Error('Google көп адам, 1 минут күтіп қайта басыңыз!')}
@@ -172,11 +188,13 @@ $('scriptBtn').onclick=async()=>{
     $('script').textContent=ai;
     if(ai.includes('СИПАТТАМА')) $('caption').value=ai.split('СИПАТТАМА')[1].trim().slice(0,500);
     let lp='';if(ai.includes('Экран мәтіні')) lp=ai.split('Экран мәтіні')[1].split('СИПАТТАМА')[0];
-    if(lp){let cl=lp.split('\n').map(x=>x.replace(/^[0-9\.\)\-\*\s]+/,'').replace(/[#"*]/g,'').trim()).filter(x=>x.length>2).slice(0,6);if(cl.length) $('lines').value=cl.join('\n')}
+    if(lp){let cl=lp.split('\n').map(x=>x.replace(/^[0-9\.\)\-\*\s]+/,'').replace(/[#"*]/g,'').trim()).filter(x=>x.length>2).slice(0,6);if(cl.length) $('lines').value=cl.join('\n');updateLinesCount();}
   }catch(e){$('script').textContent='AI істемеді: '+e.message}finally{$('scriptBtn').disabled=false}
 };
 $('modeText').onclick=()=>{$('modeText').classList.add('active');$('modeCam').classList.remove('active');$('textModeBox').hidden=false;$('camModeBox').hidden=true};
 $('modeCam').onclick=()=>{$('modeCam').classList.add('active');$('modeText').classList.remove('active');$('textModeBox').hidden=true;$('camModeBox').hidden=false};
+$('lines').addEventListener('input',updateLinesCount);
+$('vidDur').addEventListener('change',updateLinesCount);
 const cv=$('cv'),ctx=cv.getContext('2d');let blob=null,ext='mp4',url=null;
 function drawText(txt){
   let W=VID_W,H=VID_H,fs=Math.round(W*0.08);
@@ -202,11 +220,11 @@ function finishVideo(parts,mimeType){
   $('makeStatus').textContent='Бейне дайын! '+VID_W+'x'+VID_H+' • '+ext.toUpperCase();go(3);
 }
 $('makeBtn').onclick=async()=>{
-  let lines=$('lines').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  let lines=splitTeleprompter($('lines').value);
   if(!lines.length){$('lines').focus();return}
   let totalSec=parseInt($('vidDur').value)||180;
-  if(lines.length>60){alert('Максимум 60 жол');return}
-  $('progText').textContent='Видео: '+VID_W+'x'+VID_H+' • '+totalSec+' сек • '+lines.length+' кадр';
+  if(lines.length>180){alert('Өте ұзын! Максимум 180 бөлік = 3 минут. Қазір: '+lines.length+' бөлік.');return}
+  $('progText').textContent='Видео: '+VID_W+'x'+VID_H+' • '+totalSec+' сек • '+lines.length+' бөлік';
   if(!window.MediaRecorder){$('makeStatus').textContent='Chrome қолданыңыз.';return}
   $('makeBtn').disabled=true;
   let secPerLine=totalSec/lines.length;
@@ -246,9 +264,7 @@ async function startCamera(facing){
     if(window.ttPreview)clearInterval(window.ttPreview);
     window.ttPreview=setInterval(()=>{
       if(camStream && !$('camModeBox').hidden){
-        let lines=$('lines').value.split('\n').map(x=>x.trim()).filter(Boolean);
-        let cur=lines.length?lines[0]:'';
-        if(!ttRecording) drawTTFrame($('camVideo'),cur);
+        if(!ttRecording) drawTTFrame($('camVideo'),$('lines').value);
       }
     },33);
   }catch(e){alert('Камераға рұқсат беріңіз! Қате: '+e.message)}
@@ -260,28 +276,44 @@ function drawTTFrame(video,teleText){
   x.fillStyle='#000';x.fillRect(0,0,W,H);
   let isRot=(ttRotate===90||ttRotate===270);
   let ew=isRot?vh:vw, eh=isRot?vw:vh;
-  // ТОЛЫҚ ЭКРАН - жоғарысы бос емес! COVER - бет пен фон толық толтырады!
   x.save();if(ttBeauty)x.filter='brightness(1.15) contrast(1.05) saturate(1.12)';else x.filter='none';
   x.translate(W/2,H/2);if(ttRotate)x.rotate(ttRotate*Math.PI/180);
-  // 0.5x - ең кең бұрыш, бірақ қара жолақ шықпас үшін COVER-дан төмен түспейміз!
   let coverScale=Math.max(W/ew,H/eh);
   let scale=coverScale*Math.max(1,ttZoom);
   x.drawImage(video,-vw*scale/2,-vh*scale/2,vw*scale,vh*scale);
   x.restore();x.filter='none';
-  // Қауіпсіз аймақ: мәтін ортада - батырмалар жаппайды!
   if(teleText && teleText.trim()){
-    let fs=Math.round(W*0.052);
-    x.font='bold '+fs+'px system-ui';let words=teleText.split(/\s+/),rows=[''];
-    for(let w of words){let k=rows.length-1,t=(rows[k]+' '+w).trim();if(x.measureText(t).width>W*0.86&&rows[k])rows.push(w);else rows[k]=t}
-    let boxH=rows.length*fs*1.4+fs*0.7;x.fillStyle='rgba(0,0,0,.62)';x.fillRect(W*0.037,H-boxH-H*0.11,W*0.926,boxH);
-    x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
-    let start=H-H*0.11-boxH/2-(rows.length-1)*fs*0.7;rows.forEach((r,i)=>x.fillText(r,W/2,start+i*fs*1.4,W*0.86));
+    let full=teleText;
+    let chunks=splitTeleprompter(full);
+    let total=parseInt($('vidDur').value)||180;
+    let elapsed=ttRecording ? (Date.now()-camStartTime)/1000 : 0;
+    let prog=total? elapsed/total : 0;
+    let curIdx=Math.min(Math.floor(prog*chunks.length),chunks.length-1);
+    let fs=Math.round(W*0.05);
+    let show=[];
+    for(let d=-1;d<=1;d++){ let idx=curIdx+d; if(idx>=0 && idx<chunks.length) show.push({txt:chunks[idx],cur:d===0}); }
+    let boxH=show.length*fs*1.5+fs;
+    let boxY=H-boxH-H*0.12;
+    x.fillStyle='rgba(0,0,0,.68)';x.fillRect(W*0.037,boxY,W*0.926,boxH);
+    let innerProg=(prog*chunks.length)%1;
+    let shift=-innerProg*fs*0.6;
+    show.forEach((it,i)=>{
+      let y=boxY+fs*1.1+i*fs*1.5+shift;
+      if(it.cur){ x.fillStyle='#FFE600'; x.font='bold '+(fs+4)+'px system-ui'; }
+      else{ x.fillStyle='rgba(255,255,255,.55)'; x.font='bold '+fs+'px system-ui'; }
+      x.textAlign='center';x.textBaseline='middle';
+      let words=it.txt.split(/\s+/),rows=[''];
+      for(let w of words){let k=rows.length-1,t=(rows[k]+' '+w).trim();if(x.measureText(t).width>W*0.84&&rows[k])rows.push(w);else rows[k]=t}
+      rows.forEach((r,ri)=>{ x.fillText(r,W/2,y+ri*fs*0.9,W*0.84); });
+    });
+    x.fillStyle='rgba(255,255,255,.3)';x.fillRect(W*0.037,boxY+boxH-6,W*0.926,6);
+    x.fillStyle='#FE2C55';x.fillRect(W*0.037,boxY+boxH-6,W*0.926*prog,6);
   }
 }
 $('ttFlipBtn').onclick=()=>{camFacing=camFacing==='user'?'environment':'user';startCamera(camFacing);};
 $('ttBeautyBtn').onclick=(e)=>{ttBeauty=!ttBeauty;e.target.classList.toggle('active',ttBeauty);};
 $('ttBeautyBtn').classList.add('active');
-$('ttRotateBtn').onclick=()=>{ttRotate=(ttRotate+90)%360;if(camStream)drawTTFrame($('camVideo'),$('ttTele').textContent);};
+$('ttRotateBtn').onclick=()=>{ttRotate=(ttRotate+90)%360;if(camStream)drawTTFrame($('camVideo'),$('lines').value);};
 $('ttTimerBtn').onclick=(e)=>{ttTimerOn=!ttTimerOn;e.target.classList.toggle('active',ttTimerOn);e.target.textContent=ttTimerOn?'⏱ 3s':'⏱';};
 $('ttZoomRange').oninput=(e)=>{ttZoom=e.target.value/10;let lbl=ttZoom<=0.6?' • Кең 0.5x':ttZoom<=1?' • Қалыпты':' • Жақын';$('ttZoomLabel').textContent=ttZoom.toFixed(1)+'x'+lbl;};
 $('ttCam').addEventListener('dblclick',()=>{camFacing=camFacing==='user'?'environment':'user';startCamera(camFacing);});
@@ -289,7 +321,7 @@ let lastPinch=0;
 $('ttCam').addEventListener('touchmove',(e)=>{if(e.touches.length===2){let d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(lastPinch){let diff=(d-lastPinch)/200;ttZoom=Math.min(3,Math.max(0.5,ttZoom+diff));$('ttZoomRange').value=ttZoom*10;$('ttZoomLabel').textContent=ttZoom.toFixed(1)+'x';}lastPinch=d;}},{passive:true});
 $('ttCam').addEventListener('touchend',()=>{lastPinch=0;});
 async function startTTRecording(){
-  let lines=$('lines').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  let lines=splitTeleprompter($('lines').value);
   if(!lines.length){alert('Алдымен суфлер мәтінін жазыңыз!');$('lines').focus();return}
   if(!camStream){alert('Алдымен Камераны қосу бас!');return}
   if(ttTimerOn){
@@ -305,10 +337,10 @@ async function startTTRecording(){
   camRec.ondataavailable=e=>{if(e.data.size)camParts.push(e.data)};
   camRec.onstop=()=>{if(camDrawTimer)clearInterval(camDrawTimer);ttRecording=false;$('ttRecBtn').classList.remove('rec');$('ttRecBtn').textContent='●';$('camStopBtn').disabled=true;finishVideo(camParts,camRec.mimeType);};
   ttRecording=true;camStartTime=Date.now();
-  drawTTFrame($('camVideo'),lines[0]);camRec.start(250);
+  drawTTFrame($('camVideo'),$('lines').value);camRec.start(250);
   $('ttRecBtn').classList.add('rec');$('ttRecBtn').textContent='■';$('camStopBtn').disabled=false;$('ttStatus').textContent='Түсіріліп жатыр... ● REC • '+totalSec+' сек • '+VID_W+'x'+VID_H;
   $('ttTele').textContent=lines[0];
-  camDrawTimer=setInterval(()=>{let el=(Date.now()-camStartTime)/1000;let idx=Math.min(Math.floor(el/secPerLine),lines.length-1);drawTTFrame($('camVideo'),lines[idx]);},33);
+  camDrawTimer=setInterval(()=>{drawTTFrame($('camVideo'),$('lines').value);},33);
   camTimer=setInterval(()=>{let el=(Date.now()-camStartTime)/1000;let idx=Math.floor(el/secPerLine);let pct=Math.min(100,Math.floor(el/totalSec*100));$('progBar').style.width=pct+'%';$('ttProgress').style.width=pct+'%';$('progText').textContent=VID_W+'x'+VID_H+' • 0.5x • '+pct+'% • '+(Math.min(idx+1,lines.length))+'/'+lines.length+' • қалды '+Math.max(0,Math.ceil(totalSec-el))+' сек';if(idx<lines.length)$('ttTele').textContent=lines[idx];if(el>=totalSec){clearInterval(camTimer);camRec.stop();$('ttTele').textContent='Дайын! ✅';$('progBar').style.width='100%';$('ttProgress').style.width='100%'}},200);
 }
 $('ttRecBtn').onclick=()=>{if(ttRecording){clearInterval(camTimer);if(camDrawTimer)clearInterval(camDrawTimer);camRec.stop();}else{startTTRecording();}};
