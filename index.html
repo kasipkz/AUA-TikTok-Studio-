@@ -31,7 +31,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 .statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.statgrid>div{background:#F6F7FB;border-radius:12px;padding:8px}
 .modeBtn{flex:1;background:#EEF0F7}.modeBtn.active{background:#111;color:#fff}
 #camWrap{position:relative;width:min(100%,300px);margin:14px auto}
-#camWrap video{width:100%;margin:0}
+#camWrap video{width:100%;margin:0;object-fit:contain;background:#000}
 #tele{position:absolute;left:10px;right:10px;bottom:20px;background:rgba(0,0,0,.65);color:#fff;text-align:center;font-weight:800;font-size:20px;border-radius:12px;padding:10px;z-index:2}
 .spec{background:#E8F5E9;border:2px solid #4CAF50;border-radius:12px;padding:10px;font-size:13px;margin-top:10px}
 </style>
@@ -51,7 +51,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button class="primary" id="scriptBtn">Сценарий құрастыру</button></div><div class="output" id="script">Сценарий осында шығады.</div>
 </section>
 <section>
-<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 720 x 1280 • 9:16 • MP4 • Жеңіл - телефон құламайды</p>
+<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 720 x 1280 • 9:16 • MP4 • Жеңіл</p>
 <div class="actions"><button id="modeText" class="modeBtn active">📝 Мәтінді видео</button><button id="modeCam" class="modeBtn">📸 Өз түріммен түсіру</button></div>
 <label>Экрандағы мәтін / Суфлер мәтіні<textarea id="lines" placeholder="Бірінші кадрдағы мәтін&#10;Екінші кадрдағы мәтін&#10;Үшінші кадрдағы мәтін"></textarea></label>
 <div id="textModeBox">
@@ -64,11 +64,11 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button class="primary" id="camStartBtn">Камераны қосу 📸</button></div>
 <div id="camWrap" hidden><video id="camVideo" autoplay playsinline muted></video><div id="tele">Суфлер осында шығады</div></div>
 <div class="actions"><button class="primary" id="camRecBtn" disabled>🔴 Жазуды бастау (720x1280)</button><button id="camStopBtn" style="background:#EEF0F7" disabled>⏹ Тоқтату</button></div>
-<p class="hint">Телефонды <b>тік ұста!</b> Айна эффектісі жоқ.</p>
+<p class="hint">Телефонды <b>бір қол созым жерде, тік</b> ұста! Бетің түгел көрінуі керек. Камера көлденең болса да, сайт бетті толық көрсетеді.</p>
 </div>
 <div style="background:#EEF0F7;border-radius:99px;height:18px;overflow:hidden;margin:10px 0"><div id="progBar" style="height:100%;width:0%;background:#111"></div></div>
 <div id="progText" style="text-align:center;font-weight:700">Дайын</div>
-<div class="spec">✅ TikTok: <b>720 x 1280</b> • 9:16 • MP4 • Жеңіл • Дыбыспен</div>
+<div class="spec">✅ TikTok: <b>720 x 1280</b> • 9:16 • MP4 • Камера: бетті толық көрсетеді</div>
 <p class="hint" id="makeStatus">Бейне TikTok стандартымен жасалады.</p>
 </section>
 <section>
@@ -184,7 +184,7 @@ async function startCamera(facing){
     await new Promise(res=>{if(v.videoWidth>0)res();else v.onloadedmetadata=()=>res()});
     $('camWrap').hidden=false;$('camRecBtn').disabled=false;
     $('camStartBtn').textContent='Камера қосылды ✅ ('+v.videoWidth+'x'+v.videoHeight+')';
-    $('makeStatus').textContent='Камера дайын! Телефонды тік ұста.';
+    $('makeStatus').textContent='Камера дайын! Телефонды тік ұста, бір қол созым жерде.';
   }catch(e){alert('Камераға рұқсат беріңіз! Қате: '+e.message)}
 }
 $('camFrontBtn').onclick=()=>startCamera('user');
@@ -193,8 +193,18 @@ $('camStartBtn').onclick=()=>startCamera(camFacing);
 function drawCamFrame(video,teleText){
   let vw=video.videoWidth||720,vh=video.videoHeight||1280;if(!vw||!vh)return;
   ctx.fillStyle='#000';ctx.fillRect(0,0,720,1280);
-  let scale=Math.max(720/vw,1280/vh);let dw=vw*scale,dh=vh*scale;
-  ctx.drawImage(video,(720-dw)/2,(1280-dh)/2,dw,dh);
+  if(vw>vh){
+    ctx.save();ctx.filter='blur(40px) brightness(0.6)';
+    let s1=Math.max(720/vw,1280/vh);
+    ctx.drawImage(video,(720-vw*s1)/2,(1280-vh*s1)/2,vw*s1,vh*s1);
+    ctx.restore();ctx.filter='none';
+    let s2=Math.min(720/vw,1280/vh);
+    let dw=vw*s2,dh=vh*s2;
+    ctx.drawImage(video,(720-dw)/2,(1280-dh)/2,dw,dh);
+  }else{
+    let scale=Math.max(720/vw,1280/vh);let dw=vw*scale,dh=vh*scale;
+    ctx.drawImage(video,(720-dw)/2,(1280-dh)/2,dw,dh);
+  }
   if(teleText){
     ctx.font='bold 38px system-ui';let words=teleText.split(/\s+/),rows=[''];
     for(let w of words){let k=rows.length-1,t=(rows[k]+' '+w).trim();if(ctx.measureText(t).width>620&&rows[k])rows.push(w);else rows[k]=t}
