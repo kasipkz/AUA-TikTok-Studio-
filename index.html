@@ -68,9 +68,9 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button class="primary" id="scriptBtn">Сценарий құрастыру</button></div><div class="output" id="script">Сценарий осында шығады.</div>
 </section>
 <section>
-<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 720 x 1280 • 9:16 • MP4 • 0.5x кең бұрыш • Авто уақыт + Қате тексеру • Караоке - бір сөзден сары! Тек қазіргі сөйлем!</p>
+<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 720 x 1280 • 9:16 • MP4 • 0.5x кең бұрыш • Авто уақыт + Қате тексеру • Караоке - бір сөзден сары! Тексттің бәрі қараның ішінде!</p>
 <div class="actions"><button id="modeText" class="modeBtn active">📝 Мәтінді видео</button><button id="modeCam" class="modeBtn">📸 Камера</button></div>
-<label>Суфлер мәтіні - қате таңдасаң сайт қызыл қылып ескертеді!<textarea id="lines" rows="8" maxlength="3000" placeholder="Әңгімеңді түгел жаз... Мысалы: Сәлем достар! Бүгін сендерге... Тек қазіргі сөйлем ғана шығады, астында кішкентай текст жоқ!"></textarea></label>
+<label>Суфлер мәтіні - қате таңдасаң сайт қызыл қылып ескертеді!<textarea id="lines" rows="8" maxlength="3000" placeholder="Әңгімеңді түгел жаз... Мысалы: Сәлем достар! Бүгін сендерге... Тексттің бәрі қараның ішінде болады, сыртына шықпайды!"></textarea></label>
 <div class="hint" id="linesCount">0 / 3000 әріп • 0 сөз</div>
 <div id="timeAdvice" style="background:#FFF8E1;border:2px solid #FFD400;border-radius:14px;padding:12px;font-size:14px;line-height:1.5;margin-top:8px">Мәтін жаз - сайт өзі қай уақытты таңдау керегін талдап береді! 🤖</div>
 <label>Видео ұзақтығы<select id="vidDur"><option value="auto" selected>Авто - мәтінге қарай (ұсынылады) ✅</option><option value="30">30 секунд</option><option value="60">1 минут</option><option value="180">3 минут (максимум)</option></select></label>
@@ -81,7 +81,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <canvas id="cv" width="720" height="1280"></canvas>
 </div>
 <div id="camModeBox" hidden>
-<p class="hint">📱 <b>Толық экран!</b> 0.5x кең бұрыш. 🎤 <b>Караоке:</b> Бір сөзден сары болып жылжиды! Тек қазіргі сөйлем ғана, астында кішкентай текст жоқ! <b>Қате тексеру:</b> Уақытты қате таңдасаң қызыл болып шығады! Жылдамдық: 0.5x 🐢 / 1x / 1.5x 🚀 / 2x ⚡. Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
+<p class="hint">📱 <b>Толық экран!</b> 0.5x кең бұрыш. 🎤 <b>Караоке:</b> Бір сөзден сары болып жылжиды! Тексттің бәрі қараның ішінде, қызыл дөңгелектен жоғары! <b>Қате тексеру:</b> Уақытты қате таңдасаң қызыл болып шығады! Жылдамдық: 0.5x 🐢 / 1x / 1.5x 🚀 / 2x ⚡. Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
 <div class="actions"><button class="primary" id="camStartBtn">📸 Камераны қосу</button></div>
 <div id="ttCam">
 <div id="ttProgress"></div>
@@ -112,7 +112,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div id="progText">Дайын</div>
 <p class="hint" id="makeStatus"></p>
 </div>
-<div class="spec">✅ <b>720 x 1280</b> • 9:16 • MP4 • <b>0.5x кең бұрыш</b> • Толық экран • Авто уақыт + Қате тексеру • Караоке бір сөзден сары! Тек қазіргі сөйлем!</div>
+<div class="spec">✅ <b>720 x 1280</b> • 9:16 • MP4 • <b>0.5x кең бұрыш</b> • Толық экран • Авто уақыт + Қате тексеру • Караоке бір сөзден сары! Тексттің бәрі қараның ішінде!</div>
 </section>
 <section>
 <h2>4. Тексеру және сақтау</h2><p class="hint">Бейнені қарап, сипаттамасын дайындаңыз.</p>
@@ -329,10 +329,6 @@ function drawTTFrame(video,teleText){
     let chunkWords=allWords.slice(chunkIdx*10,chunkIdx*10+10);
     let wordInChunk=curWordIdx-chunkIdx*10;
     let fs=Math.round(W*0.055);
-    let boxH=fs*3.2;
-    let boxY=H-boxH-H*0.18;
-    x.fillStyle='rgba(0,0,0,.72)';x.fillRect(W*0.037,boxY,W*0.926,boxH);
-    x.textAlign='center';x.textBaseline='middle';
     let lines2=[];let curLine=[];let curW=0;
     chunkWords.forEach((w,wi)=>{
       x.font='bold '+fs+'px system-ui';
@@ -341,6 +337,10 @@ function drawTTFrame(video,teleText){
       curLine.push({txt:w,idx:wi}); curW+=ww;
     });
     if(curLine.length) lines2.push(curLine);
+    let boxH=lines2.length*fs*1.4+fs*1.1;
+    let boxY=H-boxH-H*0.28;
+    x.fillStyle='rgba(0,0,0,.78)';x.fillRect(W*0.037,boxY,W*0.926,boxH);
+    x.textAlign='center';x.textBaseline='middle';
     lines2.forEach((line,li)=>{
       let totalW=line.reduce((s,it)=>{ x.font='bold '+fs+'px system-ui'; return s+x.measureText(it.txt+' ').width; },0);
       let startX=W/2-totalW/2;
