@@ -72,12 +72,23 @@ footer{text-align:center;color:#888;font-size:12px;margin-top:16px}
 <label>Сипаттама және хэштегтер<textarea id="caption" placeholder="Бейнеңіздің сипаттамасы #қазақша #кеңес"></textarea></label>
 <div class="actions"><button id="checkBtn" style="background:#EEF0F7">Мәтінді тексеру</button><button class="primary" id="approveBtn" disabled>Мақұлдаймын</button></div>
 <div class="output" id="review">Тексеру нәтижесі осында шығады.</div>
+<div style="background:#FFF8E1;border:2px dashed #FFD400;border-radius:14px;padding:14px;margin-top:12px">
+<b>📝 TikTok-та Черновикке қалай сақтау керек?</b><br><br>
+<b>1.</b> Алдымен төмендегі <b>«Бейнені жүктеу»</b> батырмасын бас<br>
+<b>2.</b> Сосын <b>«TikTok-қа өту ↗»</b> бас<br>
+<b>3.</b> TikTok-та <b>«+ Жүктеу»</b> → жүктеген видеоны таңда<br>
+<b>4.</b> Сипаттаманы осында көшіріп қой: <b>«Сипаттаманы көшіру»</b> бас<br>
+<b>5.</b> Төменде <b>«Черновик»</b> деп бас - жарияланбайды, сақталады ✅<br>
+<b>6.</b> Кейін TikTok қолданбасы → Профиль → Черновиктерден тауып жариялайсың<br><br>
+<small style="color:#666">Ескерту: Сайт TikTok-қа автоматты жариялай алмайды. TikTok осылай қауіпсіздік үшін жасаған.</small>
+</div>
 <div class="actions" id="downloads" hidden><button class="primary" id="saveBtn">Бейнені жүктеу</button><button id="copyBtn" style="background:#EEF0F7">Сипаттаманы көшіру</button><a href="https://www.tiktok.com/upload" target="_blank" rel="noopener" style="flex:1;text-align:center;background:#111;color:#fff;padding:14px;border-radius:14px;text-decoration:none;font-weight:700">TikTok-қа өту ↗</a></div>
 </section>
 
 <section>
 <h2>5. Нәтиже және талдау</h2><p class="hint">TikTok аналитикасындағы сандарды енгізіңіз.</p>
-<label>Бейне атауы<input id="videoName" placeholder="Бейненің атауы"></label>
+<label>TikTok видео сілтемесі<input id="videoName" type="url" placeholder="https://www.tiktok.com/@.../video/..."></label>
+<p class="hint">TikTok-та видеоны аш → «Бөлісу» → «Сілтемені көшіру» → осында қой</p>
 <div class="statgrid">
 <div><label>Қаралым<input id="views" type="number" min="0" value="0"></label></div>
 <div><label>Лайк<input id="likes" type="number" min="0" value="0"></label></div>
@@ -107,9 +118,12 @@ $('ideaBtn').onclick=async()=>{
   let n=$('niche').value.trim();if(!n){$('niche').focus();return}
   $('ideas').textContent='AI ойланып жатыр... ⏳';$('ideaBtn').disabled=true;
   try{
-    let ai=await askAI(`Қазақша TikTok үшін "${n}" тақырыбына 5 қызықты видео идея жаз. Әр идея: тақырып + алғашқы 3 секундтағы ілмек. Қысқа, нақты жаз.`);
+    let ai=await askAI(`Қазақша TikTok үшін "${n}" тақырыбына 5 идея жаз. Әр идеяны міндетті түрде мына форматта жаз: **1-идея: Тақырып** Тақырыбы: ... Ілмек: ... Басқа кіріспе мәтін жазба.`);
     $('ideas').textContent=ai;
-    let lastIdeas=ai.split('\n').filter(l=>/^\s*[1-5][\.\)\-]/.test(l)).map(cleanIdea);
+    let lastIdeas=[];
+    let blocks=ai.match(/\*\*[1-5]-идея:.*?(?=\*\*[1-5]-идея|$)/gs);
+    if(blocks&&blocks.length){lastIdeas=blocks.map(b=>b.replace(/\*\*/g,'').replace(/\*/g,'').replace(/\s+/g,' ').trim())}
+    else{lastIdeas=ai.split('\n').filter(l=>/^\s*[1-5][\.\)\-]/.test(l)).map(cleanIdea)}
     if(lastIdeas.length){
       let list=document.createElement('div');
       lastIdeas.forEach((ideaTxt,k)=>{
@@ -178,7 +192,14 @@ $('approveBtn').onclick=()=>{if(!blob)return;$('downloads').hidden=false;$('revi
 $('saveBtn').onclick=()=>{if(!blob)return;let a=document.createElement('a');a.href=url;a.download='aua-studio-video.'+ext;a.click()};
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('caption').value);$('review').textContent='Сипаттама көшірілді.'}catch(e){$('caption').select();document.execCommand('copy');$('review').textContent='Көшіру әрекеті орындалды.'}};
 let history=[];try{history=JSON.parse(localStorage.getItem('aua_tt_stats')||'[]')}catch(e){}
-function showHistory(){$('history').textContent=history.length?'Соңғы нәтижелер:\n'+history.slice().reverse().map(h=>`${h.name}: ${h.v} қаралым | ${h.l} лайк | ${h.c} пікір | ${h.s} бөлісу`).join('\n'):'Әзірге сақталған нәтиже жоқ.'}showHistory();
+function showHistory(){
+  if(!history.length){$('history').textContent='Әзірге сақталған нәтиже жоқ.';return}
+  $('history').innerHTML='Соңғы нәтижелер:<br>'+history.slice().reverse().map(h=>{
+    let link=h.name.startsWith('http')?`<a href="${h.name}" target="_blank" style="color:#111;font-weight:700">🎬 Видеоны ашу ↗</a>`:h.name;
+    return `<div style="border-top:1px solid #E2E5EF;padding:8px 0">${link}<br>${h.v} қаралым | ${h.l} лайк | ${h.c} пікір | ${h.s} бөлісу</div>`;
+  }).join('');
+}
+showHistory();
 $('statsBtn').onclick=()=>{let name=$('videoName').value.trim();if(!name){$('videoName').focus();return}let h={name,v:+$('views').value||0,l:+$('likes').value||0,c:+$('comments').value||0,s:+$('shares').value||0};history.push(h);history=history.slice(-30);try{localStorage.setItem('aua_tt_stats',JSON.stringify(history))}catch(e){}let rate=h.v?((h.l+h.c+h.s)/h.v*100).toFixed(1):'0.0';$('report').textContent=`«${h.name}» нәтижесі\nҚаралым: ${h.v}\nЛайк: ${h.l}\nПікір: ${h.c}\nБөлісу: ${h.s}\nӘрекет көрсеткіші: ${rate}%\n\nКеңес: қаралым аз болса, алғашқы 2-3 сек ілмекті күшейтіңіз.`;showHistory()};
 </script>
 </body>
