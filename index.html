@@ -68,9 +68,9 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button class="primary" id="scriptBtn">Сценарий құрастыру</button></div><div class="output" id="script">Сценарий осында шығады.</div>
 </section>
 <section>
-<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 720 x 1280 • 9:16 • MP4 • 0.5x кең бұрыш • Авто уақыт + Қате тексеру • Караоке - бір сөзден сары! Тексттің бәрі қараның ішінде!</p>
+<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 720 x 1280 • 9:16 • MP4 • 0.5x кең бұрыш - дене түгел сияды! • Ақ қорап + қара текст • Авто уақыт + Қате тексеру • Караоке - бір сөзден қызыл!</p>
 <div class="actions"><button id="modeText" class="modeBtn active">📝 Мәтінді видео</button><button id="modeCam" class="modeBtn">📸 Камера</button></div>
-<label>Суфлер мәтіні - қате таңдасаң сайт қызыл қылып ескертеді!<textarea id="lines" rows="8" maxlength="3000" placeholder="Әңгімеңді түгел жаз... Мысалы: Сәлем достар! Бүгін сендерге... Тексттің бәрі қараның ішінде болады, сыртына шықпайды!"></textarea></label>
+<label>Суфлер мәтіні - қате таңдасаң сайт қызыл қылып ескертеді!<textarea id="lines" rows="8" maxlength="3000" placeholder="Әңгімеңді түгел жаз... Мысалы: Сәлем достар! Бүгін сендерге... Ақ қорапта қара текст, оқып отырған сөз қызыл!"></textarea></label>
 <div class="hint" id="linesCount">0 / 3000 әріп • 0 сөз</div>
 <div id="timeAdvice" style="background:#FFF8E1;border:2px solid #FFD400;border-radius:14px;padding:12px;font-size:14px;line-height:1.5;margin-top:8px">Мәтін жаз - сайт өзі қай уақытты таңдау керегін талдап береді! 🤖</div>
 <label>Видео ұзақтығы<select id="vidDur"><option value="auto" selected>Авто - мәтінге қарай (ұсынылады) ✅</option><option value="30">30 секунд</option><option value="60">1 минут</option><option value="180">3 минут (максимум)</option></select></label>
@@ -81,7 +81,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <canvas id="cv" width="720" height="1280"></canvas>
 </div>
 <div id="camModeBox" hidden>
-<p class="hint">📱 <b>Толық экран!</b> 0.5x кең бұрыш. 🎤 <b>Караоке:</b> Бір сөзден сары болып жылжиды! Тексттің бәрі қараның ішінде, қызыл дөңгелектен жоғары! <b>Қате тексеру:</b> Уақытты қате таңдасаң қызыл болып шығады! Жылдамдық: 0.5x 🐢 / 1x / 1.5x 🚀 / 2x ⚡. Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
+<p class="hint">📱 <b>Толық экран!</b> 0.5x кең бұрыш - бас + дене түгел сияды! 🎤 <b>Ақ қорап + қара текст:</b> Оқып отырған сөз қызыл! Тексттің бәрі қораптың ішінде, қызылдан жоғары! <b>Қате тексеру:</b> Уақытты қате таңдасаң қызыл болып шығады! Жылдамдық: 0.5x 🐢 / 1x / 1.5x 🚀 / 2x ⚡. Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
 <div class="actions"><button class="primary" id="camStartBtn">📸 Камераны қосу</button></div>
 <div id="ttCam">
 <div id="ttProgress"></div>
@@ -112,7 +112,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div id="progText">Дайын</div>
 <p class="hint" id="makeStatus"></p>
 </div>
-<div class="spec">✅ <b>720 x 1280</b> • 9:16 • MP4 • <b>0.5x кең бұрыш</b> • Толық экран • Авто уақыт + Қате тексеру • Караоке бір сөзден сары! Тексттің бәрі қараның ішінде!</div>
+<div class="spec">✅ <b>720 x 1280</b> • 9:16 • MP4 • <b>0.5x кең бұрыш - дене түгел сияды!</b> • Толық экран • Ақ қорап + қара текст • Авто уақыт + Қате тексеру • Караоке бір сөзден қызыл!</div>
 </section>
 <section>
 <h2>4. Тексеру және сақтау</h2><p class="hint">Бейнені қарап, сипаттамасын дайындаңыз.</p>
@@ -299,6 +299,14 @@ async function startCamera(facing){
     let v=$('camVideo');v.srcObject=camStream;await v.play().catch(()=>{});
     await new Promise(res=>{if(v.videoWidth>0)res();else v.onloadedmetadata=()=>res()});
     $('ttCam').style.display='block';
+    try{
+      let track=camStream.getVideoTracks()[0];
+      let caps=track.getCapabilities&&track.getCapabilities();
+      if(caps&&caps.zoom){
+        let z=Math.max(caps.zoom.min,Math.min(0.5,caps.zoom.max));
+        await track.applyConstraints({advanced:[{zoom:z}]});
+      }
+    }catch(e){}
     $('camStartBtn').textContent='Камера қосылды ✅';
     if(v.videoWidth>v.videoHeight && ttRotate===0) ttRotate=90;
     if(window.ttPreview)clearInterval(window.ttPreview);
@@ -315,7 +323,7 @@ function drawTTFrame(video,teleText){
   x.save();if(ttBeauty)x.filter='brightness(1.15) contrast(1.05) saturate(1.12)';else x.filter='none';
   x.translate(W/2,H/2);if(ttRotate)x.rotate(ttRotate*Math.PI/180);
   let coverScale=Math.max(W/ew,H/eh);
-  let scale=coverScale*Math.max(1,ttZoom);
+  let scale=coverScale*ttZoom*1.6;
   x.drawImage(video,-vw*scale/2,-vh*scale/2,vw*scale,vh*scale);
   x.restore();x.filter='none';
   if(teleText && teleText.trim()){
@@ -339,7 +347,7 @@ function drawTTFrame(video,teleText){
     if(curLine.length) lines2.push(curLine);
     let boxH=lines2.length*fs*1.4+fs*1.1;
     let boxY=H-boxH-H*0.28;
-    x.fillStyle='rgba(0,0,0,.78)';x.fillRect(W*0.037,boxY,W*0.926,boxH);
+    x.fillStyle='#FFFFFF';x.fillRect(W*0.037,boxY,W*0.926,boxH);
     x.textAlign='center';x.textBaseline='middle';
     lines2.forEach((line,li)=>{
       let totalW=line.reduce((s,it)=>{ x.font='bold '+fs+'px system-ui'; return s+x.measureText(it.txt+' ').width; },0);
@@ -348,9 +356,9 @@ function drawTTFrame(video,teleText){
       line.forEach(it=>{
         x.font='bold '+fs+'px system-ui';
         let ww=x.measureText(it.txt+' ').width;
-        if(it.idx<wordInChunk) x.fillStyle='#FFFFFF';
-        else if(it.idx===wordInChunk) x.fillStyle='#FFD400';
-        else x.fillStyle='rgba(255,255,255,.55)';
+        if(it.idx<wordInChunk) x.fillStyle='#111111';
+        else if(it.idx===wordInChunk) x.fillStyle='#FF3B30';
+        else x.fillStyle='#888888';
         x.textAlign='left';
         x.fillText(it.txt,cx,boxY+fs*1.1+li*fs*1.4);
         cx+=ww;
