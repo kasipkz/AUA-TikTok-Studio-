@@ -35,7 +35,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 #ttCam canvas{width:100%;height:100%;margin:0;border-radius:0;object-fit:cover}
 #ttTop{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:12px;z-index:5}
 .ttIcon{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:none;font-size:20px;display:grid;place-items:center;padding:0}
-.ttIcon.active{background:#FE2C55}
+.ttIcon.active{background:#fff;color:#111}
 #ttTele{display:none}
 #ttZoom{position:absolute;left:8px;top:110px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.85}
 #ttZoom input{writing-mode:vertical-lr;direction:rtl;width:30px;height:90px;accent-color:#FE2C55}
@@ -65,9 +65,9 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button class="primary" id="scriptBtn">Сценарий құрастыру</button></div><div class="output" id="script">Сценарий осында шығады.</div>
 </section>
 <section>
-<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 720 x 1280 • 9:16 • MP4 • 0.5x кең бұрыш • 3 минут • Толық экран • Дауысқа байланған суфлер</p>
+<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 720 x 1280 • 9:16 • MP4 • 0.5x кең бұрыш • 3 минут • Толық экран • Ақ суфлер</p>
 <div class="actions"><button id="modeText" class="modeBtn active">📝 Мәтінді видео</button><button id="modeCam" class="modeBtn">📸 Камера</button></div>
-<label>Суфлер мәтіні - 3 минутқа дейін (ұзын әңгіме жаз!)<textarea id="lines" rows="8" maxlength="3000" placeholder="3 минуттық әңгімеңді түгел жаз... Мысалы: Сәлем достар! Бүгін сендерге... Оны сайт өзі бөліп, караоке сияқты, дауысыңа ілесіп жылжытып отырады!"></textarea></label>
+<label>Суфлер мәтіні - 3 минутқа дейін (ұзын әңгіме жаз!)<textarea id="lines" rows="8" maxlength="3000" placeholder="3 минуттық әңгімеңді түгел жаз... Мысалы: Сәлем достар! Бүгін сендерге... Оны сайт өзі бөліп, караоке сияқты, ақпен жылжытып отырады!"></textarea></label>
 <div class="hint" id="linesCount">0 / 3000 әріп • 0 бөлік</div>
 <label>Видео ұзақтығы<select id="vidDur"><option value="30">30 секунд</option><option value="60">1 минут</option><option value="180" selected>3 минут</option></select></label>
 <p class="hint" id="qualHint">✅ Видео сапасы: 720P • 720x1280 • Жеңіл, телефон құламайды, TikTok қабылдайды.</p>
@@ -77,7 +77,7 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <canvas id="cv" width="720" height="1280"></canvas>
 </div>
 <div id="camModeBox" hidden>
-<p class="hint">📱 <b>Толық экран - жоғарысы бос емес!</b> 0.5x кең бұрыш. 🎤 <b>Суфлер дауысқа байланған:</b> Сен тоқтасаң - суфлер де тоқтайды! Жылдамдықты жоғарыдан таңда: 0.5x 🐢 / 1x / 1.5x 🚀 / 2x ⚡. Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
+<p class="hint">📱 <b>Толық экран - жоғарысы бос емес!</b> 0.5x кең бұрыш. 🎤 <b>Суфлер өзі жүреді:</b> 1 сөйлемнен, тек ақ! Сен соған ілесіп оқисың! Жылдамдық: 0.5x 🐢 / 1x / 1.5x 🚀 / 2x ⚡. Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
 <div class="actions"><button class="primary" id="camStartBtn">📸 Камераны қосу</button></div>
 <div id="ttCam">
 <div id="ttProgress"></div>
@@ -92,7 +92,6 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <button class="ttIcon active" id="sp10Btn">1x ▶️</button>
 <button class="ttIcon" id="sp15Btn">1.5x 🚀</button>
 <button class="ttIcon" id="sp20Btn">2x ⚡</button>
-<button class="ttIcon" id="voiceBtn">🎤 Дауысқа байлау</button>
 </div>
 <canvas id="ttCanvas" width="720" height="1280"></canvas>
 <video id="camVideo" autoplay playsinline muted style="display:none"></video>
@@ -107,9 +106,9 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button id="camStopBtn" style="background:#EEF0F7" disabled>⏹ Тоқтату</button></div>
 <div style="background:#EEF0F7;border-radius:99px;height:18px;overflow:hidden;margin:10px 0"><div id="progBar" style="height:100%;width:0%;background:#FE2C55"></div></div>
 <div id="progText" style="text-align:center;font-weight:700">Дайын</div>
-<p class="hint" id="makeStatus">720P • Толық экран • Дауысқа байланған суфлер • 3 минут.</p>
+<p class="hint" id="makeStatus">720P • Толық экран • Ақ суфлер • 3 минут.</p>
 </div>
-<div class="spec">✅ <b>720 x 1280</b> • 9:16 • MP4 • <b>0.5x кең бұрыш</b> • Толық экран • 3 минут • Суфлер дауысқа байланған + жылдамдық</div>
+<div class="spec">✅ <b>720 x 1280</b> • 9:16 • MP4 • <b>0.5x кең бұрыш</b> • Толық экран • 3 минут • Ақ суфлер + дауыс белгісі</div>
 </section>
 <section>
 <h2>4. Тексеру және сақтау</h2><p class="hint">Бейнені қарап, сипаттамасын дайындаңыз.</p>
@@ -237,42 +236,12 @@ $('makeBtn').onclick=async()=>{
 };
 let camStream=null,camRec=null,camParts=[],camTimer=null,camStartTime=0,camDrawTimer=null,camFacing='user';
 let ttZoom=0.5, ttBeauty=true, ttRotate=0, ttTimerOn=false, ttRecording=false;
-let teleSpeed=1, voiceSync=false, voiceOffset=0, recog=null;
+let teleSpeed=1;
 function setSpeed(s,btn){ teleSpeed=s; ['sp05Btn','sp10Btn','sp15Btn','sp20Btn'].forEach(id=>$(id).classList.remove('active')); if(btn) btn.classList.add('active'); }
 $('sp05Btn').onclick=(e)=>setSpeed(0.5,e.target);
 $('sp10Btn').onclick=(e)=>setSpeed(1,e.target);
 $('sp15Btn').onclick=(e)=>setSpeed(1.5,e.target);
 $('sp20Btn').onclick=(e)=>setSpeed(2,e.target);
-$('voiceBtn').onclick=()=>{
-  voiceSync=!voiceSync;
-  $('voiceBtn').classList.toggle('active',voiceSync);
-  $('voiceBtn').textContent=voiceSync?'🎤 Қосулы ✅':'🎤 Дауысқа байлау';
-  if(voiceSync){
-    try{
-      let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-      if(!SR){alert('Бұл телефон дауысты тануды қолдамайды. Жылдамдықты қолмен ретте!');voiceSync=false;$('voiceBtn').classList.remove('active');$('voiceBtn').textContent='🎤 Дауысқа байлау';return;}
-      recog=new SR();recog.lang='kk-KZ';recog.continuous=true;recog.interimResults=true;
-      recog.onresult=(ev)=>{
-        let txt='';
-        for(let i=ev.resultIndex;i<ev.results.length;i++){ txt+=ev.results[i][0].transcript+' '; }
-        txt=txt.toLowerCase().trim();if(!txt) return;
-        let chunks=splitTeleprompter($('lines').value);
-        let words=txt.split(/\s+/);let lastWord=words[words.length-1];
-        for(let i=0;i<chunks.length;i++){
-          if(chunks[i].toLowerCase().includes(lastWord)){
-            let total=parseInt($('vidDur').value)||180;
-            let targetTime=(i/chunks.length)*total;
-            let elapsed=ttRecording?(Date.now()-camStartTime)/1000:0;
-            voiceOffset=targetTime - elapsed*teleSpeed;
-            break;
-          }
-        }
-      };
-      recog.onend=()=>{ if(voiceSync && recog) try{recog.start();}catch(e){} };
-      recog.start();
-    }catch(e){alert('Дауысқа байлау істемеді: '+e.message);voiceSync=false;}
-  }else{ if(recog) try{recog.stop();}catch(e){} voiceOffset=0; }
-};
 const ttCv=$('ttCanvas'), ttCtx=ttCv.getContext('2d');
 function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
 async function startCamera(facing){
@@ -306,28 +275,32 @@ function drawTTFrame(video,teleText){
     let chunks=splitTeleprompter(teleText);
     let total=parseInt($('vidDur').value)||180;
     let elapsed=ttRecording ? (Date.now()-camStartTime)/1000 : 0;
-    let adjElapsed=elapsed*teleSpeed + (voiceSync?voiceOffset:0);
+    let adjElapsed=elapsed*teleSpeed;
     let prog=total? Math.max(0,Math.min(1,adjElapsed/total)) : 0;
     let curIdx=Math.min(Math.floor(prog*chunks.length),chunks.length-1);
-    let fs=Math.round(W*0.05);
-    let show=[];
-    for(let d=-1;d<=1;d++){ let idx=curIdx+d; if(idx>=0 && idx<chunks.length) show.push({txt:chunks[idx],cur:d===0}); }
-    let boxH=show.length*fs*1.5+fs;
+    let curTxt=chunks[curIdx]||'';
+    let fs=Math.round(W*0.055);
+    x.font='bold '+fs+'px system-ui';
+    let words=curTxt.split(/\s+/),rows=[''];
+    for(let w of words){let k=rows.length-1,t=(rows[k]+' '+w).trim();if(x.measureText(t).width>W*0.82&&rows[k])rows.push(w);else rows[k]=t}
+    let boxH=rows.length*fs*1.5+fs*0.9;
     let boxY=H-boxH-H*0.22;
-    x.fillStyle='rgba(0,0,0,.68)';x.fillRect(W*0.037,boxY,W*0.926,boxH);
-    let innerProg=(prog*chunks.length)%1;
-    let shift=-innerProg*fs*0.6;
-    show.forEach((it,i)=>{
-      let y=boxY+fs*1.1+i*fs*1.5+shift;
-      if(it.cur){ x.fillStyle='#FFE600'; x.font='bold '+(fs+4)+'px system-ui'; }
-      else{ x.fillStyle='rgba(255,255,255,.55)'; x.font='bold '+fs+'px system-ui'; }
-      x.textAlign='center';x.textBaseline='middle';
-      let words=it.txt.split(/\s+/),rows=[''];
-      for(let w of words){let k=rows.length-1,t=(rows[k]+' '+w).trim();if(x.measureText(t).width>W*0.84&&rows[k])rows.push(w);else rows[k]=t}
-      rows.forEach((r,ri)=>{ x.fillText(r,W/2,y+ri*fs*0.9,W*0.84); });
-    });
+    x.fillStyle='rgba(0,0,0,.72)';x.fillRect(W*0.037,boxY,W*0.926,boxH);
+    x.fillStyle='#FFFFFF';x.textAlign='center';x.textBaseline='middle';
+    rows.forEach((r,i)=>{ x.fillText(r,W/2,boxY+fs*1.05+i*fs*1.5,W*0.82); });
+    let nextTxt=chunks[curIdx+1]||'';
+    if(nextTxt){ x.fillStyle='rgba(255,255,255,.55)'; x.font='bold '+Math.round(fs*0.7)+'px system-ui'; x.fillText('Келесі: '+nextTxt,W/2,boxY+boxH+fs*0.8,W*0.84); }
+    let micOn=ttRecording;
+    let dotX=W/2, dotY=boxY-28;
+    x.fillStyle='rgba(0,0,0,.7)';x.beginPath();x.arc(dotX,dotY,16,0,Math.PI*2);x.fill();
+    if(micOn){
+      let pulse=0.7+0.3*Math.sin(Date.now()/150);
+      x.fillStyle='#FFFFFF';x.beginPath();x.arc(dotX,dotY,10*pulse,0,Math.PI*2);x.fill();
+    }else{
+      x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.arc(dotX,dotY,6,0,Math.PI*2);x.fill();
+    }
     x.fillStyle='rgba(255,255,255,.3)';x.fillRect(W*0.037,boxY+boxH-6,W*0.926,6);
-    x.fillStyle='#FE2C55';x.fillRect(W*0.037,boxY+boxH-6,W*0.926*prog,6);
+    x.fillStyle='#FFFFFF';x.fillRect(W*0.037,boxY+boxH-6,W*0.926*prog,6);
   }
 }
 $('ttFlipBtn').onclick=()=>{camFacing=camFacing==='user'?'environment':'user';startCamera(camFacing);};
@@ -357,7 +330,6 @@ async function startTTRecording(){
   camRec.ondataavailable=e=>{if(e.data.size)camParts.push(e.data)};
   camRec.onstop=()=>{if(camDrawTimer)clearInterval(camDrawTimer);ttRecording=false;$('ttRecBtn').classList.remove('rec');$('ttRecBtn').textContent='●';$('camStopBtn').disabled=true;finishVideo(camParts,camRec.mimeType);};
   ttRecording=true;camStartTime=Date.now();
-  if(voiceSync && recog==null){ $('voiceBtn').click(); }
   drawTTFrame($('camVideo'),$('lines').value);camRec.start(250);
   $('ttRecBtn').classList.add('rec');$('ttRecBtn').textContent='■';$('camStopBtn').disabled=false;$('ttStatus').textContent='Түсіріліп жатыр... ● REC • '+totalSec+' сек • '+VID_W+'x'+VID_H;
   $('ttTele').textContent=lines[0];
