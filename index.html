@@ -46,6 +46,9 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
 #ttTimer{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:120px;font-weight:900;color:#fff;text-shadow:0 0 30px #000;z-index:10;display:none}
 #ttProgress{position:absolute;top:0;left:0;height:5px;background:#FE2C55;width:0%;z-index:6}
+.qualRow{display:flex;gap:8px;margin-top:10px}
+.qualRow button{flex:1;background:#EEF0F7}
+.qualRow button.active{background:#111;color:#fff}
 </style>
 </head>
 <body>
@@ -63,17 +66,20 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div class="actions"><button class="primary" id="scriptBtn">Сценарий құрастыру</button></div><div class="output" id="script">Сценарий осында шығады.</div>
 </section>
 <section>
-<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 1080 x 1920 • 9:16 • MP4 • 0.5x кең бұрыш • 3 минут</p>
+<h2>3. Бейне жасау</h2><p class="hint">TikTok стандарты: 1080 x 1920 • 9:16 • MP4 • 0.5x кең бұрыш • 3 минут • Толық экран</p>
 <div class="actions"><button id="modeText" class="modeBtn active">📝 Мәтінді видео</button><button id="modeCam" class="modeBtn">📸 Камера</button></div>
 <label>Экрандағы мәтін / Суфлер мәтіні<textarea id="lines" placeholder="Бірінші кадрдағы мәтін&#10;Екінші кадрдағы мәтін&#10;Үшінші кадрдағы мәтін"></textarea></label>
 <label>Видео ұзақтығы<select id="vidDur"><option value="30">30 секунд</option><option value="60">1 минут</option><option value="180" selected>3 минут</option></select></label>
+<label>Видео сапасы - телефонның настройкасындай:</label>
+<div class="qualRow"><button id="q1080Btn" class="active">1080P / 30fps ✅</button><button id="q720Btn">720P / 30fps</button></div>
+<p class="hint" id="qualHint">Қазір: 1080P • 1080x1920 • TikTok үшін ең жақсы сапа. Телефон ауырласа 720P-ге ауыстыр.</p>
 <div id="textModeBox">
 <label>Фон суреттері (міндетті емес)<input id="pics" type="file" accept="image/*" multiple></label>
-<div class="actions"><button class="primary" id="makeBtn">Бейне жасау (1080x1920 • 3 мин)</button></div>
+<div class="actions"><button class="primary" id="makeBtn">Бейне жасау (<span id="makeSize">1080x1920</span> • 3 мин)</button></div>
 <canvas id="cv" width="1080" height="1920"></canvas>
 </div>
 <div id="camModeBox" hidden>
-<p class="hint">📱 <b>0.5x кең бұрыш:</b> Әдепкіде 0.5x - адам алыста, айнала түгел көрінеді! Қолды созудың қажеті жоқ. Қауіпсіз аймақ: мәтін ортада, шеттегі батырмалар жаппайды. Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
+<p class="hint">📱 <b>Толық экран - жоғарысы бос емес!</b> 0.5x кең бұрыш - адам алыста, айнала түгел көрінеді. Экранды 2 рет бас = камера ауысады • ✨ = сұлулық • ⏱ = таймер</p>
 <div class="actions"><button class="primary" id="camStartBtn">📸 Камераны қосу</button></div>
 <div id="ttCam">
 <div id="ttProgress"></div>
@@ -90,15 +96,15 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <div id="ttTimer">3</div>
 <div id="ttBottom">
 <button id="ttRecBtn">●</button>
-<div style="text-align:center;color:#fff;font-size:12px;font-weight:700;margin-top:6px" id="ttStatus">Түсіру үшін қызыл батырманы бас • 1080x1920 • 3 мин</div>
+<div style="text-align:center;color:#fff;font-size:12px;font-weight:700;margin-top:6px" id="ttStatus">Түсіру үшін қызыл батырманы бас • 1080P • 3 мин</div>
 </div>
 </div>
 <div class="actions"><button id="camStopBtn" style="background:#EEF0F7" disabled>⏹ Тоқтату</button></div>
 <div style="background:#EEF0F7;border-radius:99px;height:18px;overflow:hidden;margin:10px 0"><div id="progBar" style="height:100%;width:0%;background:#FE2C55"></div></div>
 <div id="progText" style="text-align:center;font-weight:700">Дайын</div>
-<p class="hint" id="makeStatus">1080x1920 • 0.5x кең бұрыш • Толық экран • 3 минут.</p>
+<p class="hint" id="makeStatus">1080P • Толық экран • Жоғарысы бос емес.</p>
 </div>
-<div class="spec">✅ <b>1080 x 1920</b> • 9:16 • MP4 • <b>0.5x кең бұрыш</b> • Толық экран • 3 минут • Қауіпсіз аймақ: мәтін ортада</div>
+<div class="spec">✅ <b id="specSize">1080 x 1920</b> • 9:16 • MP4 • <b>0.5x кең бұрыш</b> • Толық экран • 3 минут</div>
 </section>
 <section>
 <h2>4. Тексеру және сақтау</h2><p class="hint">Бейнені қарап, сипаттамасын дайындаңыз.</p>
@@ -119,6 +125,23 @@ canvas,video{display:block;width:min(100%,300px);aspect-ratio:9/16;object-fit:co
 <script>
 const $=id=>document.getElementById(id);
 let WORKER_URL='https://aua-tiktok-ai.fokuskadam.workers.dev/';
+// Видео сапасы - телефонның настройкасындай: 1080P / 720P
+let VID_W=1080, VID_H=1920, VID_BITRATE=4000000;
+function setQuality(w){
+  VID_W=w;VID_H=w*16/9;VID_BITRATE=w===1080?4000000:2500000;
+  let cvEl=$('cv'), ttEl=$('ttCanvas');
+  cvEl.width=VID_W;cvEl.height=VID_H;ttEl.width=VID_W;ttEl.height=VID_H;
+  $('makeSize').textContent=VID_W+'x'+VID_H;
+  $('specSize').textContent=VID_W+' x '+VID_H;
+  $('qualHint').textContent='Қазір: '+(w===1080?'1080P • 1080x1920 • TikTok үшін ең жақсы сапа':'720P • 720x1280 • Жеңіл, телефон құламайды');
+  $('q1080Btn').classList.toggle('active',w===1080);$('q720Btn').classList.toggle('active',w===720);
+  $('q1080Btn').textContent=w===1080?'1080P / 30fps ✅':'1080P / 30fps';
+  $('q720Btn').textContent=w===720?'720P / 30fps ✅':'720P / 30fps';
+  $('ttStatus').textContent='Түсіру үшін қызыл батырманы бас • '+(w===1080?'1080P':'720P')+' • 3 мин';
+  draw('Мәтініңіз осында шығады',null,1);
+}
+$('q1080Btn').onclick=()=>setQuality(1080);
+$('q720Btn').onclick=()=>setQuality(720);
 async function askAI(prompt){
   let res=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:prompt})});
   let txt=await res.text();let data;try{data=JSON.parse(txt)}catch(e){throw new Error('Google көп адам, 1 минут күтіп қайта басыңыз!')}
@@ -156,14 +179,16 @@ $('modeText').onclick=()=>{$('modeText').classList.add('active');$('modeCam').cl
 $('modeCam').onclick=()=>{$('modeCam').classList.add('active');$('modeText').classList.remove('active');$('textModeBox').hidden=true;$('camModeBox').hidden=false};
 const cv=$('cv'),ctx=cv.getContext('2d');let blob=null,ext='mp4',url=null;
 function drawText(txt){
+  let W=VID_W,H=VID_H,fs=Math.round(W*0.08);
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=18;
-  let words=txt.split(/\s+/),rows=[''];ctx.font='bold 86px system-ui';
-  for(let word of words){let k=rows.length-1,test=(rows[k]+' '+word).trim();if(ctx.measureText(test).width>930&&rows[k])rows.push(word);else rows[k]=test}
-  let start=960-(rows.length-1)*60;rows.forEach((r,i)=>ctx.fillText(r,540,start+i*122,930));ctx.shadowBlur=0;
+  let words=txt.split(/\s+/),rows=[''];ctx.font='bold '+fs+'px system-ui';
+  for(let word of words){let k=rows.length-1,test=(rows[k]+' '+word).trim();if(ctx.measureText(test).width>W*0.86&&rows[k])rows.push(word);else rows[k]=test}
+  let start=H*0.5-(rows.length-1)*fs*0.7;rows.forEach((r,i)=>ctx.fillText(r,W/2,start+i*fs*1.4,W*0.86));ctx.shadowBlur=0;
 }
 function draw(txt,img,p){
-  ctx.fillStyle='#111';ctx.fillRect(0,0,1080,1920);
-  if(img){let s=Math.max(1080/img.width,1920/img.height)*(1+p*.04),w=img.width*s,h=img.height*s;ctx.drawImage(img,(1080-w)/2,(1920-h)/2,w,h);ctx.fillStyle='rgba(0,0,0,.52)';ctx.fillRect(0,0,1080,1920)}
+  let W=VID_W,H=VID_H;
+  ctx.fillStyle='#111';ctx.fillRect(0,0,W,H);
+  if(img){let s=Math.max(W/img.width,H/img.height)*(1+p*.04),w=img.width*s,h=img.height*s;ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);ctx.fillStyle='rgba(0,0,0,.52)';ctx.fillRect(0,0,W,H)}
   drawText(txt);
 }
 draw('Мәтініңіз осында шығады',null,1);
@@ -172,16 +197,16 @@ function finishVideo(parts,mimeType){
   ext=isMp4?'mp4':'webm';blob=new Blob(parts,{type:mimeType||'video/mp4'});
   if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);
   $('preview').src=url;$('approveBtn').disabled=false;$('downloads').hidden=true;
-  if(isMp4){$('review').textContent='Бейне дайын! ✅ 1080x1920 • MP4 • 0.5x кең бұрыш • TikTok бірден қабылдайды.';}
-  else{$('review').textContent='Бейне дайын! ⚠️ Телефоның WEBM жасады.\n\nCapCut → Экспорт 1080x1920 MP4 → TikTok-қа сал ✅';}
-  $('makeStatus').textContent='Бейне дайын! 1080x1920 • '+ext.toUpperCase();go(3);
+  if(isMp4){$('review').textContent='Бейне дайын! ✅ '+VID_W+'x'+VID_H+' • MP4 • 0.5x кең бұрыш • Толық экран • TikTok бірден қабылдайды.';}
+  else{$('review').textContent='Бейне дайын! ⚠️ Телефоның WEBM жасады.\n\nCapCut → Экспорт '+VID_W+'x'+VID_H+' MP4 → TikTok-қа сал ✅';}
+  $('makeStatus').textContent='Бейне дайын! '+VID_W+'x'+VID_H+' • '+ext.toUpperCase();go(3);
 }
 $('makeBtn').onclick=async()=>{
   let lines=$('lines').value.split('\n').map(x=>x.trim()).filter(Boolean);
   if(!lines.length){$('lines').focus();return}
   let totalSec=parseInt($('vidDur').value)||180;
   if(lines.length>60){alert('Максимум 60 жол');return}
-  $('progText').textContent='Видео: 1080x1920 • '+totalSec+' сек • '+lines.length+' кадр';
+  $('progText').textContent='Видео: '+VID_W+'x'+VID_H+' • '+totalSec+' сек • '+lines.length+' кадр';
   if(!window.MediaRecorder){$('makeStatus').textContent='Chrome қолданыңыз.';return}
   $('makeBtn').disabled=true;
   let secPerLine=totalSec/lines.length;
@@ -189,7 +214,7 @@ $('makeBtn').onclick=async()=>{
     let imgs=await Promise.all([...$('pics').files].map(f=>createImageBitmap(f)));
     let mime=getMime();
     let stream=cv.captureStream(30);
-    let rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4000000}),parts=[];
+    let rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:VID_BITRATE}),parts=[];
     rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};let done=new Promise(r=>rec.onstop=r);
     let start=Date.now();rec.start(250);draw(lines[0],imgs.length?imgs[0]:null,0);
     let timer=setInterval(()=>{
@@ -211,12 +236,12 @@ function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camS
 async function startCamera(facing){
   stopCam();camFacing=facing||camFacing;
   try{
-    try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing,width:{ideal:1080},height:{ideal:1920}},audio:true});}
+    try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing,width:{ideal:VID_W},height:{ideal:VID_H}},audio:true});}
     catch(e){camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:camFacing},audio:true});}
     let v=$('camVideo');v.srcObject=camStream;await v.play().catch(()=>{});
     await new Promise(res=>{if(v.videoWidth>0)res();else v.onloadedmetadata=()=>res()});
     $('ttCam').style.display='block';
-    $('camStartBtn').textContent='Камера қосылды ✅ ('+v.videoWidth+'x'+v.videoHeight+') • 0.5x Кең • 1080x1920';
+    $('camStartBtn').textContent='Камера қосылды ✅ ('+v.videoWidth+'x'+v.videoHeight+') • 0.5x Кең • '+VID_W+'x'+VID_H;
     if(v.videoWidth>v.videoHeight && ttRotate===0) ttRotate=90;
     if(window.ttPreview)clearInterval(window.ttPreview);
     window.ttPreview=setInterval(()=>{
@@ -230,40 +255,27 @@ async function startCamera(facing){
 }
 $('camStartBtn').onclick=()=>startCamera(camFacing);
 function drawTTFrame(video,teleText){
-  let vw=video.videoWidth||1080,vh=video.videoHeight||1920;if(!vw||!vh)return;
-  let x=ttCtx;
-  x.fillStyle='#000';x.fillRect(0,0,1080,1920);
+  let vw=video.videoWidth||VID_W,vh=video.videoHeight||VID_H;if(!vw||!vh)return;
+  let x=ttCtx, W=VID_W, H=VID_H;
+  x.fillStyle='#000';x.fillRect(0,0,W,H);
   let isRot=(ttRotate===90||ttRotate===270);
   let ew=isRot?vh:vw, eh=isRot?vw:vh;
-  if(ttZoom<=1){
-    // 0.5x кең бұрыш: алдымен бұлыңғыр толық экран фон
-    x.save();x.filter='blur(50px) brightness(0.6)';
-    x.translate(540,960);if(ttRotate)x.rotate(ttRotate*Math.PI/180);
-    let bgScale=Math.max(1080/ew,1920/eh);
-    x.drawImage(video,-vw*bgScale/2,-vh*bgScale/2,vw*bgScale,vh*bgScale);
-    x.restore();
-    // Сосын үстіне бүкіл суретті кесіп тастамай - ең кең бұрыш!
-    x.save();if(ttBeauty)x.filter='brightness(1.15) contrast(1.05) saturate(1.12)';else x.filter='none';
-    x.translate(540,960);if(ttRotate)x.rotate(ttRotate*Math.PI/180);
-    // 0.5x = CONTAIN - бәрін көрсетеміз, 1x = COVER - толтырамыз
-    let scale = ttZoom<=0.6 ? Math.min(1080/ew,1920/eh)*1.0 : Math.min(1080/ew,1920/eh)+(Math.max(1080/ew,1920/eh)-Math.min(1080/ew,1920/eh))*(ttZoom-0.6)/0.4;
-    x.drawImage(video,-vw*scale/2,-vh*scale/2,vw*scale,vh*scale);
-    x.restore();
-  }else{
-    x.save();if(ttBeauty)x.filter='brightness(1.15) contrast(1.05) saturate(1.12) blur(0.4px)';else x.filter='none';
-    x.translate(540,960);if(ttRotate)x.rotate(ttRotate*Math.PI/180);
-    let scale=Math.max(1080/ew,1920/eh)*ttZoom;
-    x.drawImage(video,-vw*scale/2,-vh*scale/2,vw*scale,vh*scale);
-    x.restore();
-  }
-  x.filter='none';
-  // Қауіпсіз аймақ: мәтін ортада - TikTok батырмалары жаппайды!
+  // ТОЛЫҚ ЭКРАН - жоғарысы бос емес! COVER - бет пен фон толық толтырады!
+  x.save();if(ttBeauty)x.filter='brightness(1.15) contrast(1.05) saturate(1.12)';else x.filter='none';
+  x.translate(W/2,H/2);if(ttRotate)x.rotate(ttRotate*Math.PI/180);
+  // 0.5x - ең кең бұрыш, бірақ қара жолақ шықпас үшін COVER-дан төмен түспейміз!
+  let coverScale=Math.max(W/ew,H/eh);
+  let scale=coverScale*Math.max(1,ttZoom);
+  x.drawImage(video,-vw*scale/2,-vh*scale/2,vw*scale,vh*scale);
+  x.restore();x.filter='none';
+  // Қауіпсіз аймақ: мәтін ортада - батырмалар жаппайды!
   if(teleText && teleText.trim()){
-    x.font='bold 56px system-ui';let words=teleText.split(/\s+/),rows=[''];
-    for(let w of words){let k=rows.length-1,t=(rows[k]+' '+w).trim();if(x.measureText(t).width>930&&rows[k])rows.push(w);else rows[k]=t}
-    let boxH=rows.length*78+40;x.fillStyle='rgba(0,0,0,.62)';x.fillRect(40,1920-boxH-220,1000,boxH);
+    let fs=Math.round(W*0.052);
+    x.font='bold '+fs+'px system-ui';let words=teleText.split(/\s+/),rows=[''];
+    for(let w of words){let k=rows.length-1,t=(rows[k]+' '+w).trim();if(x.measureText(t).width>W*0.86&&rows[k])rows.push(w);else rows[k]=t}
+    let boxH=rows.length*fs*1.4+fs*0.7;x.fillStyle='rgba(0,0,0,.62)';x.fillRect(W*0.037,H-boxH-H*0.11,W*0.926,boxH);
     x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';
-    let start=1920-220-boxH/2-(rows.length-1)*39;rows.forEach((r,i)=>x.fillText(r,540,start+i*78,930));
+    let start=H-H*0.11-boxH/2-(rows.length-1)*fs*0.7;rows.forEach((r,i)=>x.fillText(r,W/2,start+i*fs*1.4,W*0.86));
   }
 }
 $('ttFlipBtn').onclick=()=>{camFacing=camFacing==='user'?'environment':'user';startCamera(camFacing);};
@@ -289,21 +301,21 @@ async function startTTRecording(){
   let secPerLine=totalSec/lines.length;
   camParts=[];let mime=getMime();
   let canvasStream=ttCv.captureStream(30);let at=camStream.getAudioTracks()[0];if(at)canvasStream.addTrack(at);
-  camRec=new MediaRecorder(canvasStream,{mimeType:mime,videoBitsPerSecond:4000000});
+  camRec=new MediaRecorder(canvasStream,{mimeType:mime,videoBitsPerSecond:VID_BITRATE});
   camRec.ondataavailable=e=>{if(e.data.size)camParts.push(e.data)};
   camRec.onstop=()=>{if(camDrawTimer)clearInterval(camDrawTimer);ttRecording=false;$('ttRecBtn').classList.remove('rec');$('ttRecBtn').textContent='●';$('camStopBtn').disabled=true;finishVideo(camParts,camRec.mimeType);};
   ttRecording=true;camStartTime=Date.now();
   drawTTFrame($('camVideo'),lines[0]);camRec.start(250);
-  $('ttRecBtn').classList.add('rec');$('ttRecBtn').textContent='■';$('camStopBtn').disabled=false;$('ttStatus').textContent='Түсіріліп жатыр... ● REC • '+totalSec+' сек • 1080x1920';
+  $('ttRecBtn').classList.add('rec');$('ttRecBtn').textContent='■';$('camStopBtn').disabled=false;$('ttStatus').textContent='Түсіріліп жатыр... ● REC • '+totalSec+' сек • '+VID_W+'x'+VID_H;
   $('ttTele').textContent=lines[0];
   camDrawTimer=setInterval(()=>{let el=(Date.now()-camStartTime)/1000;let idx=Math.min(Math.floor(el/secPerLine),lines.length-1);drawTTFrame($('camVideo'),lines[idx]);},33);
-  camTimer=setInterval(()=>{let el=(Date.now()-camStartTime)/1000;let idx=Math.floor(el/secPerLine);let pct=Math.min(100,Math.floor(el/totalSec*100));$('progBar').style.width=pct+'%';$('ttProgress').style.width=pct+'%';$('progText').textContent='1080x1920 • 0.5x • '+pct+'% • '+(Math.min(idx+1,lines.length))+'/'+lines.length+' • қалды '+Math.max(0,Math.ceil(totalSec-el))+' сек';if(idx<lines.length)$('ttTele').textContent=lines[idx];if(el>=totalSec){clearInterval(camTimer);camRec.stop();$('ttTele').textContent='Дайын! ✅';$('progBar').style.width='100%';$('ttProgress').style.width='100%'}},200);
+  camTimer=setInterval(()=>{let el=(Date.now()-camStartTime)/1000;let idx=Math.floor(el/secPerLine);let pct=Math.min(100,Math.floor(el/totalSec*100));$('progBar').style.width=pct+'%';$('ttProgress').style.width=pct+'%';$('progText').textContent=VID_W+'x'+VID_H+' • 0.5x • '+pct+'% • '+(Math.min(idx+1,lines.length))+'/'+lines.length+' • қалды '+Math.max(0,Math.ceil(totalSec-el))+' сек';if(idx<lines.length)$('ttTele').textContent=lines[idx];if(el>=totalSec){clearInterval(camTimer);camRec.stop();$('ttTele').textContent='Дайын! ✅';$('progBar').style.width='100%';$('ttProgress').style.width='100%'}},200);
 }
 $('ttRecBtn').onclick=()=>{if(ttRecording){clearInterval(camTimer);if(camDrawTimer)clearInterval(camDrawTimer);camRec.stop();}else{startTTRecording();}};
 $('camStopBtn').onclick=()=>{if(camRec&&camRec.state!=='inactive'){clearInterval(camTimer);if(camDrawTimer)clearInterval(camDrawTimer);camRec.stop();$('camStopBtn').disabled=true}};
 $('checkBtn').onclick=()=>{let l=$('lines').value.trim(),c=$('caption').value.trim(),iss=[];if(!l)iss.push('Экран мәтіні бос.');if(!c)iss.push('Сипаттама жоқ.');if(!/[#]/.test(c))iss.push('Хэштег қос.');$('review').textContent=iss.length?'Тексеру:\n• '+iss.join('\n• '):'Мәтін дайын.'};
 $('approveBtn').onclick=()=>{if(!blob)return;$('downloads').hidden=false;$('review').textContent='Мақұлданды. Жүктеп алып, TikTok-қа жариялай аласыз.'};
-$('saveBtn').onclick=()=>{if(!blob)return;let a=document.createElement('a');a.href=url;a.download='aua-studio-1080x1920.'+ext;a.click()};
+$('saveBtn').onclick=()=>{if(!blob)return;let a=document.createElement('a');a.href=url;a.download='aua-studio-'+VID_W+'x'+VID_H+'.'+ext;a.click()};
 $('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('caption').value);$('review').textContent='Сипаттама көшірілді.'}catch(e){$('caption').select();document.execCommand('copy')}};
 let history=[];try{history=JSON.parse(localStorage.getItem('aua_tt_stats')||'[]')}catch(e){}
 function showHistory(){if(!history.length){$('history').textContent='Әзірге нәтиже жоқ.';return}$('history').innerHTML='Соңғы нәтижелер:<br>'+history.slice().reverse().map(h=>'<div style="border-top:1px solid #E2E5EF;padding:8px 0">'+h.name+'<br>'+h.v+' қаралым | '+h.l+' лайк | '+h.c+' пікір | '+h.s+' бөлісу</div>').join('')}
