@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>AUA DOWNLOADS — су белгісіз видео жүктеу</title>
+<meta name="description" content="AUA DOWNLOADS: TikTok, Douyin және Kuaishou видеоларын су белгісіз, таза түрде телефонға тегін жүктеңіз.">
+<meta property="og:title" content="AUA DOWNLOADS">
+<meta property="og:description" content="Су белгісіз видео. Бір басумен. Тегін.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23fec50c%27/%3E%3Cpath d=%27M32 14v22m0 0-9-9m9 9 9-9M18 46h28%27 stroke=%27%23000%27 stroke-width=%278%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap&subset=cyrillic-ext" rel="stylesheet">
+<style>
+:root{
+  --bg:#000;--panel:#101114;--line:#23252b;--text:#f2f3f5;--mute:#8b909a;
+  --sky:#00afca;--gold:#fec50c;--bad:#ff6b6b;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;line-height:1.5;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.wrap{max-width:640px;margin:0 auto;padding:28px 18px 48px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:44px}
+.sun{width:26px;height:26px;border-radius:50%;background:var(--gold);position:relative;flex:none}
+.sun::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px dotted var(--gold);opacity:.55}
+.brand{font-weight:800;letter-spacing:.14em;font-size:.95rem}
+.brand span{color:var(--sky)}
+h1{font-size:clamp(2rem,8vw,3.1rem);line-height:1.08;font-weight:800;letter-spacing:-.02em;margin-bottom:14px}
+h1 span{color:var(--sky)}
+.lead{color:var(--mute);max-width:46ch;margin-bottom:30px}
+
+.slot{
+  background:var(--panel);border:1.5px solid var(--line);border-radius:var(--r);
+  padding:8px;display:flex;gap:8px;align-items:center;position:relative;overflow:hidden;
+  transition:border-color .2s;
+}
+.slot:focus-within{border-color:var(--sky)}
+.slot.busy::before{
+  content:"";position:absolute;left:0;bottom:0;height:3px;width:40%;background:var(--gold);
+  animation:sweep 1.1s ease-in-out infinite;
+}
+@keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.slot input{
+  flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);
+  font:inherit;font-size:16px;padding:12px 10px;
+}
+.slot input::placeholder{color:#5b606b}
+.paste{
+  background:none;border:1px solid var(--line);color:var(--text);border-radius:12px;
+  font:inherit;font-size:.85rem;padding:10px 12px;cursor:pointer;
+}
+.paste:hover{border-color:var(--sky)}
+.go{
+  width:100%;margin-top:12px;background:var(--gold);color:#000;border:0;border-radius:var(--r);
+  font:inherit;font-weight:800;font-size:1.05rem;padding:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:transform .1s,opacity .2s;
+}
+.go:active{transform:scale(.985)}
+.go:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip{font-size:.8rem;color:var(--mute);border:1px solid var(--line);padding:4px 12px;border-radius:99px}
+
+.msg{margin-top:18px;padding:14px 16px;border-radius:14px;font-size:.92rem;display:none}
+.msg.show{display:block}
+.msg.err{background:#1b0f10;border:1px solid #4a2124;color:#ffb3b3}
+.msg.info{background:#08181b;border:1px solid #124650;color:#a8e6f2}
+
+.result{display:none;margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.result.show{display:block}
+.result video{width:100%;max-height:62vh;background:#000;display:block}
+.meta{padding:16px}
+.meta .who{font-weight:700}
+.meta .ttl{color:var(--mute);font-size:.9rem;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acts{display:grid;gap:10px;margin-top:14px}
+.dl{
+  background:var(--sky);color:#00181d;border:0;border-radius:14px;font:inherit;font-weight:800;
+  padding:14px;cursor:pointer;font-size:1rem;
+}
+.dl.alt{background:none;color:var(--text);border:1px solid var(--line);font-weight:600}
+.dl:disabled{opacity:.6}
+.tip{color:var(--mute);font-size:.82rem;margin-top:12px}
+
+.ad{display:none;margin:20px 0;text-align:center}
+.ad.on{display:block}
+.ad-label{display:block;color:#5b606b;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.ad-body{overflow:hidden;border-radius:14px}
+.ad-body img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:14px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:34px}
+.fact{border:1px solid var(--line);border-radius:14px;padding:14px 12px;background:var(--panel)}
+.fact b{display:block;font-size:.95rem;margin-bottom:2px}
+.fact span{color:var(--mute);font-size:.78rem;line-height:1.35;display:block}
+@media (max-width:420px){.facts{grid-template-columns:1fr}}
+.how{margin-top:44px;border-top:1px solid var(--line);padding-top:24px}
+.how h2{font-size:1.05rem;margin-bottom:10px}
+.how ol{color:var(--mute);padding-left:20px;display:grid;gap:6px;font-size:.93rem}
+footer{margin-top:36px;color:#5b606b;font-size:.78rem}
+@media (prefers-reduced-motion:reduce){.slot.busy::before{animation:none;width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="sun" aria-hidden="true"></div><div class="brand">AUA <span>DOWNLOADS</span></div></header>
+
+  <h1>Су белгісіз видео.<br><span>Бір басумен.</span></h1>
+  <p class="lead">TikTok, Douyin немесе Kuaishou (快手) сілтемесін қойыңыз. Видео су белгісіз шығады да, телефоныңызға сақталады.</p>
+
+  <div class="ad" id="adTop"><span class="ad-label">Жарнама</span><div class="ad-body"></div></div>
+
+  <div class="slot" id="slot">
+    <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+           placeholder="Сілтемені осында қойыңыз" aria-label="Видео сілтемесі">
+    <button class="paste" id="paste" type="button">Қою</button>
+  </div>
+  <button class="go" id="go" type="button">Скачать</button>
+
+  <div class="chips"><span class="chip">TikTok</span><span class="chip">Douyin</span><span class="chip">Kuaishou 快手</span></div>
+
+  <div class="msg" id="msg" role="status"></div>
+
+  <section class="result" id="result" aria-live="polite">
+    <video id="player" controls playsinline preload="metadata"></video>
+    <div class="meta">
+      <div class="who" id="who"></div>
+      <div class="ttl" id="ttl"></div>
+      <div class="acts">
+        <button class="dl" id="save" type="button">Телефонға сақтау</button>
+        <button class="dl alt" id="saveHd" type="button" hidden>HD сапада сақтау</button>
+      </div>
+      <p class="tip" id="tip">Егер сақталмаса: видеоны басып тұрып, «Видеоны жүктеу» немесе «Файлға сақтау» таңдаңыз.</p>
+    </div>
+  </section>
+
+  <div class="ad" id="adBottom"><span class="ad-label">Жарнама</span><div class="ad-body"></div></div>
+
+  <div class="facts">
+    <div class="fact"><b>Тегін</b><span>Тіркелу де, төлем де жоқ</span></div>
+    <div class="fact"><b>Су белгісіз</b><span>Видео таза түрде шығады</span></div>
+    <div class="fact"><b>Бір басу</b><span>Телефонға тікелей сақталады</span></div>
+  </div>
+
+  <section class="how">
+    <h2>Қалай жұмыс істейді</h2>
+    <ol>
+      <li>TikTok, Douyin немесе Kuaishou қосымшасында «Бөлісу» → «Сілтемені көшіру» басыңыз.</li>
+      <li>Сілтемені жоғарыдағы жолаққа қойыңыз.</li>
+      <li>«Скачать» басып, видео шыққан соң «Телефонға сақтау» түймесін басыңыз.</li>
+    </ol>
+  </section>
+
+  <footer>© AUA DOWNLOADS. Тек өзіңіздің немесе рұқсат берілген видеоларды жүктеңіз. Авторлық құқықты сыйлаңыз.</footer>
+</div>
+
+<script>
+// ===== ЖАРНАМА БАПТАУЫ =====
+// top = жоғарғы орын, bottom = нәтиже астындағы орын.
+// Өз жарнамаңыз (баннер): img = сурет мекенжайы, link = басқанда ашылатын сілтеме.
+// Жарнама желісінің коды: html = желі берген кодты `тері тырнақша` ішіне қойыңыз.
+// Бос қалса, орын мүлде көрінбейді.
+var ADS = {
+  top:    { img: "", link: "", html: `` },
+  bottom: { img: "", link: "", html: `` }
+};
+</script>
+<script>
+(function(){
+  // ====== БАПТАУ ======
+  // Douyin және Kuaishou үшін ең сенімді жол: өз Cloudflare Worker мекенжайың (worker.js).
+  // Мысалы: "https://video.сіздің-атыңыз.workers.dev" (соңында / жоқ)
+  var WORKER = "https://video-zhukteu.fokuskadam.workers.dev";
+  var TIKWM = "https://www.tikwm.com";
+  // =====================
+
+  var $ = function(id){return document.getElementById(id)};
+
+  function mountAd(id, cfg){
+    var box = $(id); if(!box || !cfg) return;
+    var body = box.querySelector(".ad-body");
+    if(cfg.html && cfg.html.replace(/\s/g,"")){
+      var tmp = document.createElement("div"); tmp.innerHTML = cfg.html;
+      Array.prototype.slice.call(tmp.childNodes).forEach(function(n){
+        if(n.nodeName === "SCRIPT"){
+          var sc = document.createElement("script");
+          for(var i=0;i<n.attributes.length;i++) sc.setAttribute(n.attributes[i].name, n.attributes[i].value);
+          sc.text = n.text; body.appendChild(sc);
+        } else { body.appendChild(n); }
+      });
+      box.classList.add("on");
+    } else if(cfg.img && cfg.link){
+      var a = document.createElement("a"); a.href = cfg.link; a.target = "_blank"; a.rel = "sponsored noopener";
+      var im = document.createElement("img"); im.src = cfg.img; im.alt = "Жарнама"; im.loading = "lazy";
+      a.appendChild(im); body.appendChild(a); box.classList.add("on");
+    }
+  }
+  mountAd("adTop", ADS.top);
+  mountAd("adBottom", ADS.bottom);
+  var urlEl=$("url"), goBtn=$("go"), slot=$("slot"), msg=$("msg"), result=$("result"),
+      player=$("player"), saveBtn=$("save"), hdBtn=$("saveHd");
+  var current = {sd:"", hd:"", name:"video"};
+
+  function show(text, kind){ msg.textContent=text; msg.className="msg show "+(kind||"info"); }
+  function hide(){ msg.className="msg"; }
+  function busy(on){ slot.classList.toggle("busy",on); goBtn.disabled=on; goBtn.textContent = on ? "Өңделіп жатыр..." : "Скачать"; }
+  function abs(u){ if(!u) return ""; return u.indexOf("http")===0 ? u : TIKWM + (u.charAt(0)==="/" ? "" : "/") + u; }
+
+  function platform(u){
+    if(/(tiktok\.com|vm\.tiktok|vt\.tiktok)/i.test(u)) return "tiktok";
+    if(/(douyin\.com|iesdouyin\.com)/i.test(u)) return "douyin";
+    if(/(kuaishou\.com|chenzhongtech\.com|gifshow\.com)/i.test(u)) return "ks";
+    return "";
+  }
+  function extractUrl(t){ var m=t.match(/https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+;=%]+/i); return m ? m[0] : t.trim(); }
+
+  function withTimeout(p, ms){
+    return Promise.race([p, new Promise(function(_,rej){ setTimeout(function(){ rej(new Error("timeout")); }, ms); })]);
+  }
+
+  // TikTok және Douyin
+  function fromTikwm(u){
+    var api = TIKWM + "/api/?hd=1&url=" + encodeURIComponent(u);
+    return withTimeout(fetch(api), 20000).then(function(r){ return r.json(); }).then(function(j){
+      if(!j || j.code !== 0 || !j.data) throw new Error((j && j.msg) || "api");
+      var d = j.data;
+      var sd = abs(d.play), hd = abs(d.hdplay);
+      if(!sd && !hd) throw new Error("novideo");
+      return {
+        sd: sd || hd, hd: (hd && hd !== sd) ? hd : "",
+        author: d.author ? ("@" + (d.author.unique_id || d.author.nickname || "")) : "",
+        title: d.title || "", id: d.id || Date.now()
+      };
+    });
+  }
+
+  // Douyin үшін резервтік ашық API (Douyin_TikTok_Download_API)
+  var DOUYIN_APIS = ["https://api.douyin.wtf"];
+  function fromDouyinApi(u, i){
+    i = i || 0;
+    if(i >= DOUYIN_APIS.length) return Promise.reject(new Error("api"));
+    var api = DOUYIN_APIS[i] + "/api/hybrid/video_data?minimal=false&url=" + encodeURIComponent(u);
+    return withTimeout(fetch(api), 25000).then(function(r){ return r.json(); }).then(function(j){
+      var d = j && j.data; if(!d) throw new Error("api");
+      var list = (d.video && d.video.play_addr && d.video.play_addr.url_list) || [];
+      var link = list[0] || (d.video_data && d.video_data.nwm_video_url_HQ) || "";
+      if(!link) throw new Error("novideo");
+      link = link.replace("/playwm/","/play/").replace("http://","https://");
+      return {
+        sd: link, hd: "",
+        author: d.author ? (d.author.nickname || "") : "Douyin",
+        title: d.desc || "", id: d.aweme_id || Date.now()
+      };
+    }).catch(function(){ return fromDouyinApi(u, i+1); });
+  }
+
+  function fromWorker(u){
+    if(!WORKER) return Promise.reject(new Error("noworker"));
+    return withTimeout(fetch(WORKER + "/api?url=" + encodeURIComponent(u)), 30000)
+      .then(function(r){ return r.json(); }).then(function(j){
+        if(!j || !j.ok) throw new Error("w:" + ((j && j.error) || "api"));
+        return { sd:j.video, hd:"", author:j.author||"", title:j.title||"", id:j.id||Date.now() };
+      });
+  }
+
+  function run(){
+    var raw = extractUrl(urlEl.value);
+    hide(); result.classList.remove("show"); player.removeAttribute("src");
+    if(!raw){ show("Алдымен сілтемені қойыңыз.","err"); urlEl.focus(); return; }
+    var p = platform(raw);
+    if(!p){ show("Бұл сілтеме танылмады. TikTok, Douyin немесе Kuaishou сілтемесін қойыңыз.","err"); return; }
+    busy(true);
+    var job;
+    if(p==="ks") job = fromWorker(raw);
+    else if(p==="douyin") job = fromWorker(raw).catch(function(){ return fromTikwm(raw); }).catch(function(){ return fromDouyinApi(raw); });
+    else job = fromTikwm(raw);
+    job.then(function(v){
+      current.sd=v.sd; current.hd=v.hd; current.name=(p+"_"+v.id).replace(/[^\w\-]/g,"");
+      $("who").textContent = v.author || p;
+      $("ttl").textContent = v.title || "Су белгісіз видео дайын";
+      player.src = v.sd;
+      hdBtn.hidden = !v.hd;
+      result.classList.add("show");
+      result.scrollIntoView({behavior:"smooth",block:"start"});
+    }).catch(function(e){
+      if(p==="ks" && e && e.message && e.message.indexOf("w:")===0){
+        show("Сервер жауабы: " + e.message.slice(2),"err");
+      } else if(e && e.message==="noworker"){
+        show("Бұл платформа үшін Cloudflare Worker қосылуы керек.","err");
+      } else if(e && e.message==="timeout"){
+        show("Сервер жауап бермеді. Сәлден соң қайта көріңіз.","err");
+      } else {
+        show("Видеоны алу мүмкін болмады. Сілтеме дұрыс па, видео жабық емес пе, тексеріңіз. Не болмаса сәлден соң қайталаңыз.","err");
+      }
+    }).then(function(){ busy(false); });
+  }
+
+  // Телефонға сақтау
+  function save(link, btn){
+    if(!link) return;
+    var old = btn.textContent; btn.disabled = true; btn.textContent = "Жүктеліп жатыр...";
+    var fname = current.name + ".mp4";
+    function done(){ btn.disabled=false; btn.textContent=old; }
+    function fallback(){
+      show("Тікелей сақтау браузерде бұғатталды. Видео жаңа бетте ашылады: оны басып тұрып «Видеоны жүктеу» таңдаңыз.","info");
+      window.open(link, "_blank", "noopener");
+    }
+    withTimeout(fetch(link), 120000).then(function(r){
+      if(!r.ok) throw new Error("http");
+      return r.blob();
+    }).then(function(blob){
+      var file = new File([blob], fname, {type:"video/mp4"});
+      var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if(mobile && navigator.canShare && navigator.canShare({files:[file]})){
+        return navigator.share({files:[file]}).catch(function(err){
+          if(err && err.name==="AbortError") return; // қолданушы жапты
+          throw err;
+        });
+      }
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 20000);
+      show("Видео сақталды. Жүктеулер қалтасынан іздеңіз.","info");
+    }).catch(fallback).then(done);
+  }
+
+  goBtn.addEventListener("click", run);
+  urlEl.addEventListener("keydown", function(e){ if(e.key==="Enter") run(); });
+  $("paste").addEventListener("click", function(){
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){ urlEl.value=t; if(t) run(); })
+        .catch(function(){ show("Буферден оқуға рұқсат жоқ. Сілтемені жолаққа қолмен қойыңыз.","err"); });
+    } else { urlEl.focus(); show("Жолақты басып тұрып «Қою» таңдаңыз.","info"); }
+  });
+  saveBtn.addEventListener("click", function(){ save(current.sd, saveBtn); });
+  hdBtn.addEventListener("click", function(){ save(current.hd, hdBtn); });
+})();
+</script>
+</body>
+</html>
