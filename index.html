@@ -32,23 +32,27 @@ h2{margin:16px 12px 6px;font-size:26px;font-weight:900}h2.green{color:var(--deep
 .placeCard{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 8px;cursor:pointer}
 .placeCard.on{background:linear-gradient(165deg,#2f9e00,#0e2f05);color:#fff}
 .placeCard b{font-size:16px;display:block}.placeCard span{color:var(--muted);font-weight:600;font-size:13px}.placeCard.on span{color:#d8f2b8}
-.tables{display:flex;align-items:center;gap:8px;margin:0 12px 6px;font-weight:800;font-size:16px;flex-wrap:wrap}
-.tableBtn{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:17px;font-weight:900;font-family:inherit;cursor:pointer}
+.tables{margin:0 12px 6px;font-weight:800;font-size:16px}
+#tableBtns{display:flex;gap:8px;overflow-x:auto;padding:8px 2px}
+.tableBtn{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:17px;font-weight:900;font-family:inherit;cursor:pointer}
 .tableBtn.on{background:var(--deep);color:#fff}
-.food{margin:12px;background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 7px 0 rgba(0,0,0,.06)}
-.foodPhoto{position:relative}.foodPhoto img{width:100%;height:290px;object-fit:cover;display:block;background:#222}
-.codeCircle{position:absolute;top:12px;left:12px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7ee83a,var(--green));color:#fff;display:grid;place-items:center;font-size:20px;font-weight:900}
-.timeBadge{position:absolute;right:12px;bottom:12px;background:rgba(10,10,10,.85);color:#fff;border-radius:99px;padding:5px 12px;font-weight:800;font-size:14px;transform:rotate(-3deg)}
-.foodBody{display:flex;align-items:center;gap:10px;padding:14px}.foodBody>div:first-child{flex:1;min-width:0}
-.foodBody h3{margin:0;font-size:20px;font-weight:900}.foodBody p{margin:5px 0 0;color:var(--muted);font-size:14px}
-.price{background:linear-gradient(180deg,#5ed400,var(--green));color:#fff;font-size:17px;font-weight:900;border-radius:12px;padding:8px 11px;white-space:nowrap;transform:rotate(-3deg)}
-.addBtn{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:none;background:var(--deep);color:#fff;font-size:30px;font-weight:900;cursor:pointer}
-.qtyRow{display:flex;align-items:center;gap:8px;padding:0 14px 14px;flex-wrap:wrap}
-.qtyRow>button{width:40px;height:40px;border-radius:50%;border:none;background:var(--deep);color:#fff;font-size:22px;font-weight:900;cursor:pointer}
-.spicy{margin-left:auto;display:flex;gap:6px}.spicy button{border-radius:11px;padding:8px 10px;font-size:13px;background:#fff;border:2px solid var(--line);font-weight:800;font-family:inherit;cursor:pointer}
+.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 12px}
+.food{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.06);display:flex;flex-direction:column}
+.foodPhoto{position:relative}.foodPhoto img{width:100%;height:125px;object-fit:cover;display:block;background:#222}
+.codeCircle{position:absolute;top:8px;left:8px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7ee83a,var(--green));color:#fff;display:grid;place-items:center;font-size:16px;font-weight:900}
+.timeBadge{position:absolute;right:8px;bottom:8px;background:rgba(10,10,10,.85);color:#fff;border-radius:99px;padding:3px 9px;font-weight:800;font-size:12px}
+.foodBody{padding:10px;flex:1;display:flex;flex-direction:column}
+.foodBody h3{margin:0;font-size:16px;font-weight:900;line-height:1.2}
+.foodBody p{margin:4px 0 8px;color:var(--muted);font-size:12px;line-height:1.35;flex:1}
+.foodBottom{display:flex;align-items:center;gap:6px}
+.price{background:linear-gradient(180deg,#5ed400,var(--green));color:#fff;font-size:14px;font-weight:900;border-radius:10px;padding:7px 8px;white-space:nowrap}
+.addBtn{margin-left:auto;width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:none;background:var(--deep);color:#fff;font-size:26px;font-weight:900;cursor:pointer}
+.qtyRow{display:flex;align-items:center;gap:6px;padding:0 10px 10px;flex-wrap:wrap}
+.qtyRow>button{width:34px;height:34px;border-radius:50%;border:none;background:var(--deep);color:#fff;font-size:20px;font-weight:900;cursor:pointer}
+.spicy{display:flex;gap:5px;width:100%}.spicy button{flex:1;border-radius:10px;padding:7px 4px;font-size:12px;background:#fff;border:2px solid var(--line);font-weight:800;font-family:inherit;cursor:pointer}
 .spicy button.onA{background:var(--soft)}.spicy button.onB{background:#ffd9d2}
 .panel{margin:12px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px}
-.field{margin:12px 0}.field label{font-size:16px;font-weight:800}.field input,.field select{width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;font-size:16px;margin-top:6px;background:#fff;font-family:inherit}
+.field{margin:12px 0}.field label{font-size:16px;font-weight:800}.field input,.field select,.field textarea{width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;font-size:16px;margin-top:6px;background:#fff;font-family:inherit}
 .field small{color:var(--muted);font-weight:600}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .radio{display:flex;gap:8px}.radio button{flex:1;padding:12px;border-radius:13px;border:2px solid var(--line);background:#fff;font-weight:800;font-family:inherit;cursor:pointer}.radio button.on{background:var(--yellow)}
 .btn3d{border:none;border-radius:14px;padding:12px 18px;font-weight:900;font-family:inherit;font-size:16px;background:linear-gradient(180deg,#ffe45c,var(--yellow));box-shadow:0 5px 0 #b89a00;cursor:pointer}
@@ -59,8 +63,7 @@ h2{margin:16px 12px 6px;font-size:26px;font-weight:900}h2.green{color:var(--deep
 .timer{font-size:34px;font-weight:900;color:var(--deep)}
 .qr{width:180px;height:180px;margin:14px auto;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/36px 36px;border:8px solid #fff;outline:3px solid #111;display:grid;place-items:center;border-radius:14px}
 .qr span{background:#fff;padding:8px 12px;font-weight:900;border-radius:10px}
-footer{margin:20px 12px;text-align:center;color:var(--muted);font-weight:600;line-height:1.6;font-size:13px}
-footer hr{border:none;border-top:2px solid var(--line);margin:16px 0}
+footer{margin:20px 12px;text-align:center;color:var(--muted);font-weight:700;line-height:1.6;font-size:15px;white-space:pre-line}
 .ownerHero{margin:12px;border-radius:26px;padding:18px;color:#fff;background:linear-gradient(165deg,#2f9e00,#0e2f05)}
 .ownerHero h1{margin:0;font-size:32px;font-weight:900;line-height:1.05}.ownerHero p{color:#eef3df;font-size:16px;font-weight:600}
 .ownerTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -78,7 +81,7 @@ footer hr{border:none;border-top:2px solid var(--line);margin:16px 0}
 .adminHero h2{margin:0;font-size:28px}.adminHero p{color:#c8d4ab;font-weight:700}
 .adminTotal{color:var(--yellow);font-size:40px;font-weight:900;line-height:1.1}
 .adminCard{margin:12px;background:var(--card);border:3px solid var(--deep);border-radius:24px;padding:16px}
-.adminCard.hiddenCafe{opacity:.55;border-color:#9a9a92}
+.adminCard.hiddenCafe{opacity:.75;border-color:#9a9a92}
 .adminTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .adminTop b{font-size:20px;font-weight:900;flex:1;min-width:150px}
 .adminStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
@@ -86,6 +89,10 @@ footer hr{border:none;border-top:2px solid var(--line);margin:16px 0}
 .adminStat small{color:var(--muted);font-weight:800;font-size:13px}
 .adminStat b{display:block;font-size:22px;font-weight:900}
 .adminBtns{display:flex;gap:8px;flex-wrap:wrap}.adminBtns button{flex:1;padding:12px 6px;font-size:15px}
+.adminEdit{background:#f6efda;border-radius:18px;padding:12px;margin:12px 0}
+.adminEdit .field{margin:8px 0}.adminEdit .field label{font-size:14px}
+.adminEdit .field input,.adminEdit .field textarea{padding:11px;font-size:15px}
+.infoToggleRow{display:flex;align-items:center;gap:8px;margin:10px 0;font-weight:900}
 .photoBox{border:3px dashed var(--deep);border-radius:22px;padding:28px 14px;text-align:center;cursor:pointer}
 .photoBox .ic{font-size:52px;color:var(--deep)}.photoBox b{display:block;font-size:22px;color:var(--deep);margin:8px 0}
 .photoBox span{color:var(--muted);font-size:15px;font-weight:600}.photoBox img{width:100%;height:200px;object-fit:cover;border-radius:16px;display:none}
@@ -214,6 +221,7 @@ details.monthBox summary{font-size:18px;font-weight:900;cursor:pointer}
 
 <div class="view active" id="clientView">
 <div class="cafeRow" id="cafeRow"></div>
+<div id="myOrder" style="display:none"></div>
 <div class="welcome"><h1 id="welcomeTitle">Құлжаға – қош келдіңіз!</h1><p>Дәм мен берекенің мекені!</p>
 <div class="roleCard yellow" onclick="openManager()"><b>МЕНЕДЖЕР</b><span>тапсырыс қабылдайды! Сізге үздік қызмет көрсетеді!</span></div>
 <div class="roleCard orange" onclick="openChef()"><b>АСПАЗ</b><span>дәмге ғашық етеді! Әр асы – ерекше дәм!</span></div></div>
@@ -227,13 +235,12 @@ details.monthBox summary{font-size:18px;font-weight:900;cursor:pointer}
 </div>
 <div class="addCard" onclick="openOwner()"><div class="addIcon">▦</div><div><h3>Мәзірге тағам қосу</h3><p>Бөлек бет ашылады · фотосымен қосасыз · клиент көрмейді</p></div><div class="plusCircle">+</div></div>
 <h2>Мәзір</h2>
-<p class="menuDesc">Тапсырыс беріп, алдын ала төлейсіз. Аспаз қоңырауды басып қабылдағанда ғана уақыт есебі басталады.</p>
 <div class="placeRow">
 <div class="placeCard on" id="placeTableCard" onclick="setPlace('table')"><span style="font-size:28px">🍴</span><b>Осында жеу ✓</b><span>Үстелге әкеледі</span></div>
 <div class="placeCard" id="placeTakeCard" onclick="setPlace('take')"><span style="font-size:28px">🛍️</span><b>Алып кету</b><span>Үйге алып кетесіз</span></div>
 <div class="placeCard" id="placeLiveCard" onclick="setPlace('live')"><span style="font-size:28px">🔴</span><b>Эфирден заказ</b><span>Атың эфирде аталады</span></div>
 </div>
-<div class="tables" id="tablesRow">Үстел: <span id="tableBtns"></span></div>
+<div class="tables" id="tablesRow">Үстел:<div id="tableBtns"></div></div>
 <p class="menuDesc" id="takeNote" style="display:none">Алып кетуде үстел таңдалмайды.</p>
 <div class="field" id="liveNameRow" style="display:none;margin:12px"><label>Атыңды жаз</label><input id="liveName" placeholder="Мысалы: Айбек"></div>
 <div id="menuList"></div>
@@ -244,8 +251,7 @@ details.monthBox summary{font-size:18px;font-weight:900;cursor:pointer}
 <button class="btn3d green" style="width:100%;font-size:18px;padding:16px" id="payBtn" onclick="openPay()">Төлеу</button>
 </div>
 <div class="panel payScreen" id="payScreen" style="display:none"></div>
-<div id="myOrder" style="display:none"></div>
-<footer>Бағасы мен фотосы кафе мәзірінің беттерінен алынды.<br>Бетте «Қызмет көрсету 10%» деп жазылған.<hr>ҚҰЛЖА · Луговский 29 · 8 777 349 44 12</footer>
+<footer id="cafeFooter"></footer>
 </div>
 
 <div class="view" id="chefView">
@@ -302,7 +308,6 @@ details.monthBox summary{font-size:18px;font-weight:900;cursor:pointer}
 <p>Касса жабылған соң есеп осында түседі, айлық қосынды өзі есептеледі.</p>
 <div id="reportsList"></div></div>
 </div>
-<footer>ҚҰЛЖА · Луговский 29 · 8 777 349 44 12</footer>
 </div>
 
 <div class="view" id="ownerView">
@@ -344,9 +349,12 @@ const CAFES=[
 {id:'qulzha6',name:'Тест ҚҰЛЖА кафе 6',short:'ҚҰЛЖА 6'},
 {id:'qulzha7',name:'Тест ҚҰЛЖА кафе 7',short:'ҚҰЛЖА 7'}
 ];
+let added=[],orders=[],reports=[],foods=[],manageFoods=[];
+function cafeSettings(id){return added.find(a=>a.cafeSettings===id)||{};}
+function cafeById(id){let base=CAFES.find(c=>c.id===id)||CAFES[0];let s=cafeSettings(id);
+return {id:base.id,name:s.name||base.name,short:s.name||base.short,tables:s.tables||12,info:s.info||'',showInfo:!!s.showInfo};}
 let selectedCafe=localStorage.getItem('qulja_cafe')||'qulzha1';
 let manageCafe=selectedCafe;
-function cafeById(id){return CAFES.find(c=>c.id===id)||CAFES[0];}
 const IMG={hot:'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=900&q=80',lagman:'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=900&q=80',main:'https://images.unsplash.com/photo-1544025162-d76694265947?w=900&q=80',salad:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&q=80',plov:'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=900&q=80',bread:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=900&q=80'};
 const baseFoods=[
 {cat:'hot',code:21,name:'Манты жусаймен',desc:'10 дана',price:1700,time:20,photo:IMG.hot},
@@ -357,13 +365,12 @@ const baseFoods=[
 ...[['Фирменное блюдо «Кульджа»','Сиыр еті, тауық филесі, шампиньон, пияз, черри, қаймақ',2550,20],['Мясо по-тайски','Тайша ет',2550,20],['Телятина по-бурбонски','Бұзау филесі, қуырылған саңырауқұлақ, ірімшік, майонез, гарнир',2200,20],['Бефстроганов','Сиыр еті, пияз, қаймақ, гарнир',2400,20],['Мясные биточки','Ет биточкалары',2100,20],['Стейк Александрия','Бұзау филесі, тауық филесі, қызанақ, қуырылған саңырауқұлақ, майонез',2450,25],['Филе Миньон','Филе миньон стейгі',3600,25],['Стейк Фламбе','Бұзау еті, қатты ірімшік, сары май',3300,25],['Фри с мясом','Сиыр филесі, фри',2100,20],['Запеченные говяжьи ребра','Пісірілген сиыр қабырғасы, дәмдеуіш',2500,20],['Колбасы запеченные','Пісірілген шұжық, қуырылған картоп гарнир',2300,20],['Жульен из говядины','Сиыр еті, саңырауқұлақ, кілегей, ірімшік',1250,20],['Жареная картошка по-домашнему','Үйдегідей қуырылған картоп',1550,20]].map((f,i)=>({cat:'main',code:38+i,name:f[0],desc:f[1],price:f[2],time:f[3],photo:IMG.main})),
 ...[['Винегрет','Ашытылған қырыққабат, қызылша, картоп, жасыл бұршақ, қияр, пияз',1500],['Овощной','Қияр, қызанақ, шалғам, көк',1650],['Весенний','Қырыққабат, қызанақ, қияр, зәйтүн, лимон',1650],['По-домашнему','Қияр, қызанақ, май / майонез',1650],['Греческий','Фетакса, қияр, қызанақ, зәйтүн, лимон',1650],['Хам сай','Қызанақ, пияз, көк',1300],['Салат с грибами','Саңырауқұлақ, латук, айсберг, көк, черри, сарымсақ тұздығы',1850],['Микс','Көк микс, черри қызанақ, балқарағай жаңғағы, бальзам тұздығы',2100]].map((f,i)=>({cat:'salad',code:51+i,name:f[0],desc:f[1],price:f[2],time:10,photo:IMG.salad}))
 ];
-let added=[],orders=[],reports=[],foods=[],manageFoods=[];
 function cafeHidden(id){let e=added.find(a=>a.cafeState===id);return e?!!e.hidden:false;}
 function foodHidden(cafeId,code){return added.some(a=>a.hideFood&&a.cafeId===cafeId&&a.code===code);}
 function foodsFor(cafeId,includeHidden){
 let map={};baseFoods.forEach(f=>map[f.code]={...f});
 added.forEach(a=>{
-if(a.cafeState||a.hideFood)return;
+if(a.cafeState||a.cafeSettings||a.hideFood)return;
 let aCafe=a.cafeId||'qulzha1';
 if(aCafe!==cafeId)return;
 if(a.removed)delete map[a.code];
@@ -382,19 +389,29 @@ let oldMy=+localStorage.getItem('qulja_my');if(oldMy&&!myOrderIds.includes(oldMy
 const sections=[['hot','Ыстық тамақтар'],['lagman','Лагмандар'],['main','Екінші тағамдар'],['salad','Салаттар']];
 const MONTHS=['Қаңтар','Ақпан','Наурыз','Сәуір','Мамыр','Маусым','Шілде','Тамыз','Қыркүйек','Қазан','Қараша','Желтоқсан'];
 const DAYS=['Жексенбі','Дүйсенбі','Сейсенбі','Сәрсенбі','Бейсенбі','Жұма','Сенбі'];
-const TABLE_WORDS=['','Бірінші','Екінші','Үшінші','Төртінші','Бесінші','Алтыншы'];
+const TABLE_WORDS=['','Бірінші','Екінші','Үшінші','Төртінші','Бесінші','Алтыншы','Жетінші','Сегізінші','Тоғызыншы','Оныншы','Он бірінші','Он екінші','Он үшінші','Он төртінші','Он бесінші','Он алтыншы','Он жетінші','Он сегізінші','Он тоғызыншы','Жиырмасыншы'];
 let saving=false;
 let soundOn=false,audioCtx=null,knownOrders=null,knownStatus={};
 function ordersOf(cafeId){return orders.filter(o=>(o.cafeId||'qulzha1')===cafeId);}
 function myOrders(){return ordersOf(selectedCafe);}
-function setCafe(id){selectedCafe=id;manageCafe=id;localStorage.setItem('qulja_cafe',id);cart={};rebuildFoods();renderAll();}
+function setCafe(id){selectedCafe=id;manageCafe=id;tableNo=1;localStorage.setItem('qulja_cafe',id);cart={};rebuildFoods();renderAll();}
 function setManageCafe(id){manageCafe=id;rebuildFoods();renderAll();
 let el=document.getElementById('ownerMenuTitle');if(el)el.scrollIntoView({behavior:'smooth'});}
-function adminOpen(id,view){selectedCafe=id;manageCafe=id;localStorage.setItem('qulja_cafe',id);cart={};rebuildFoods();show(view);}
+function adminOpen(id,view){selectedCafe=id;manageCafe=id;tableNo=1;localStorage.setItem('qulja_cafe',id);cart={};rebuildFoods();show(view);}
 async function toggleCafe(id){await loadData();let hidden=!cafeHidden(id);
 added=added.filter(a=>a.cafeState!==id);added.push({cafeState:id,hidden:hidden});
 if(hidden&&selectedCafe===id){let vis=CAFES.find(c=>!cafeHidden(c.id));if(vis)selectedCafe=vis.id;}
 rebuildFoods();await save();renderAll();}
+async function saveCafeSettings(id){
+let name=document.getElementById('setName_'+id).value.trim();
+let tables=+document.getElementById('setTables_'+id).value||12;
+let info=document.getElementById('setInfo_'+id).value.trim();
+let showInfo=document.getElementById('setShowInfo_'+id).checked;
+await loadData();
+added=added.filter(a=>a.cafeSettings!==id);
+added.push({cafeSettings:id,name:name,tables:Math.max(1,Math.min(100,tables)),info:info,showInfo:showInfo});
+rebuildFoods();await save();renderAll();alert('✅ Сақталды: '+(name||cafeById(id).name));
+}
 async function toggleFood(code){await loadData();
 if(foodHidden(manageCafe,code)){added=added.filter(a=>!(a.hideFood&&a.cafeId===manageCafe&&a.code===code));}
 else{added.push({hideFood:true,cafeId:manageCafe,code:code});}
@@ -439,8 +456,9 @@ if(o.place.startsWith('Эфир')){let n=o.place.split('· ')[1]||'Қонақ';
 return suffix==='дайын'?'Эфирден '+n+', дайын! Эфирден '+n+', дайын!'
 :'Эфирден '+n+' тапсырыс берді! Эфирден '+n+' тапсырыс берді!';}
 let tn=+(o.place.match(/\d+/)||[0])[0];
+let word=TABLE_WORDS[tn]||(tn+'-');
 return o.place==='Алып кету'?'Алып кету, '+suffix+'! Алып кету, '+suffix+'!'
-:TABLE_WORDS[tn]+' үстел, '+suffix+'! '+TABLE_WORDS[tn]+' үстел, '+suffix+'!';
+:word+' үстел, '+suffix+'! '+word+' үстел, '+suffix+'!';
 }
 function placeLabel(o){return o.place==='Алып кету'?'🛍️ Алып кету':o.place.startsWith('Эфир')?'🔴 '+o.place:'🪑 '+o.place;}
 function showOrderAlert(o){
@@ -495,26 +513,32 @@ function setPlace(p){place=p;
 document.getElementById('placeTableCard').classList.toggle('on',p==='table');
 document.getElementById('placeTakeCard').classList.toggle('on',p==='take');
 document.getElementById('placeLiveCard').classList.toggle('on',p==='live');
-document.getElementById('tablesRow').style.display=p==='table'?'flex':'none';
+document.getElementById('tablesRow').style.display=p==='table'?'block':'none';
 document.getElementById('takeNote').style.display=p==='take'?'block':'none';
 document.getElementById('liveNameRow').style.display=p==='live'?'block':'none';}
 function setTable(n){tableNo=n;renderTables();}
-function renderTables(){document.getElementById('tableBtns').innerHTML=[1,2,3,4,5,6].map(n=>`<button class="tableBtn ${n===tableNo?'on':''}" onclick="setTable(${n})">${n}</button>`).join(' ');}
+function renderTables(){let count=cafeById(selectedCafe).tables;
+if(tableNo>count)tableNo=1;
+document.getElementById('tableBtns').innerHTML=Array.from({length:count},(_,i)=>i+1).map(n=>`<button class="tableBtn ${n===tableNo?'on':''}" onclick="setTable(${n})">${n}</button>`).join('');}
 function setPay(p){pay=p;document.getElementById('payKaspi').classList.toggle('on',p==='Kaspi QR');document.getElementById('payCard').classList.toggle('on',p==='Карта');}
 function fmt(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
 function orderNo(o){return myOrders().indexOf(o)+1;}
 function isToday(o){let d=new Date(o.date),n=new Date();return d.getDate()===n.getDate()&&d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();}
 function hhmm(ts){let d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 function queuePos(o){let active=myOrders().filter(x=>!x.archived&&x.status!=='cancelled'&&x.status!=='ready');let idx=active.findIndex(x=>x.id===o.id);return idx<0?0:idx+1;}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function renderCafes(){
 let vis=CAFES.filter(c=>!cafeHidden(c.id));
-document.getElementById('cafeRow').innerHTML=vis.map(c=>`<button class="cafeBtn ${c.id===selectedCafe?'on':''}" onclick="setCafe('${c.id}')">🏪 ${c.name}</button>`).join('');
+document.getElementById('cafeRow').innerHTML=vis.map(c=>`<button class="cafeBtn ${c.id===selectedCafe?'on':''}" onclick="setCafe('${c.id}')">🏪 ${esc(cafeById(c.id).name)}</button>`).join('');
 let cur=cafeById(selectedCafe);
 document.getElementById('logoText').textContent=cur.name+'!';
 document.getElementById('welcomeTitle').textContent=cur.name+' – қош келдіңіз!';
 document.getElementById('chefBrand').textContent=cur.short;
-document.getElementById('managerTitle').innerHTML=cur.name+'<br>Менеджер кабинеті';
+document.getElementById('managerTitle').innerHTML=esc(cur.name)+'<br>Менеджер кабинеті';
 document.getElementById('ownerMenuTitle').textContent='▦ '+cafeById(manageCafe).name+' мәзірі';
+let foot=document.getElementById('cafeFooter');
+foot.style.display=(cur.showInfo&&cur.info)?'block':'none';
+foot.textContent=cur.info;
 }
 function renderAdmin(){
 let now=new Date();
@@ -529,6 +553,7 @@ document.getElementById('adminSummary').innerHTML=`
 <button class="btn3d" onclick="loadData()">↻ Жаңарту</button>`;
 document.getElementById('adminList').innerHTML=CAFES.map(c=>{
 let h=cafeHidden(c.id);
+let cur=cafeById(c.id);
 let mine=ordersOf(c.id);
 let today=mine.filter(o=>isToday(o)&&o.status!=='cancelled');
 let sum=today.reduce((s,o)=>s+o.sum,0);
@@ -537,7 +562,7 @@ let cook=mine.filter(o=>!o.archived&&o.status==='cooking').length;
 let ready=mine.filter(o=>!o.archived&&o.status==='ready').length;
 let last=mine.length?mine[mine.length-1]:null;
 return `<div class="adminCard ${h?'hiddenCafe':''}">
-<div class="adminTop"><b>🏪 ${c.name}</b>
+<div class="adminTop"><b>🏪 ${esc(cur.name)}</b>
 <span class="switchLabel">${h?'Жасырылған':'Көрініп тұр'}</span>
 <label class="switch"><input type="checkbox" ${h?'':'checked'} onchange="toggleCafe('${c.id}')"><span class="track"></span></label></div>
 <div class="adminStats">
@@ -545,6 +570,14 @@ return `<div class="adminCard ${h?'hiddenCafe':''}">
 <div class="adminStat"><small>🧾 Бүгінгі заказ</small><b>${today.length}</b></div>
 <div class="adminStat"><small>🔴 Жаңа · 🟢 Пісіп жатыр</small><b>${nw} · ${cook}</b></div>
 <div class="adminStat"><small>⚪ Дайын · соңғы заказ</small><b>${ready} · ${last?hhmm(last.date):'—'}</b></div>
+</div>
+<div class="adminEdit">
+<div class="field"><label>Кафенің аты</label><input id="setName_${c.id}" value="${esc(cur.name)}"></div>
+<div class="field"><label>Үстел саны</label><input id="setTables_${c.id}" type="number" value="${cur.tables}"></div>
+<div class="field"><label>Мекенжайы, телефоны, басқа мәлімет</label><textarea id="setInfo_${c.id}" rows="2" placeholder="Мысалы: Луговский 29 · 8 777 349 44 12">${esc(cur.info)}</textarea></div>
+<div class="infoToggleRow"><span class="switchLabel">${cur.showInfo?'Мәлімет көрініп тұр':'Мәлімет жасырылған'}</span>
+<label class="switch"><input type="checkbox" id="setShowInfo_${c.id}" ${cur.showInfo?'checked':''}><span class="track"></span></label></div>
+<button class="btn3d green" style="width:100%" onclick="saveCafeSettings('${c.id}')">💾 Сақтау</button>
 </div>
 <div class="adminBtns">
 <button class="btn3d ${c.id===manageCafe?'green':''}" onclick="setManageCafe('${c.id}')">${c.id===manageCafe?'✓ Мәзірі ашық':'🍽️ Мәзірі'}</button>
@@ -556,13 +589,14 @@ return `<div class="adminCard ${h?'hiddenCafe':''}">
 function renderMenu(){
 document.getElementById('menuList').innerHTML=sections.map(([cat,title])=>{
 let list=foods.filter(f=>f.cat===cat);if(!list.length)return '';
-return `<h2 class="green">${title}</h2>`+list.map(f=>`
+return `<h2 class="green">${title}</h2><div class="menuGrid">`+list.map(f=>`
 <div class="food">
 <div class="foodPhoto"><img src="${f.photo||IMG[cat]||IMG.hot}" onerror="this.src='${IMG.hot}'"><div class="codeCircle">${f.code}</div><div class="timeBadge">${f.time} мин</div></div>
-<div class="foodBody"><div><h3>${f.name}</h3><p>${f.desc||''}</p></div><div class="price">${fmt(f.price)} тг</div><button class="addBtn" onclick="change(${f.code},1)">+</button></div>
-${cart[f.code]?`<div class="qtyRow"><button onclick="change(${f.code},-1)">−</button><b style="font-size:18px">${cart[f.code]}</b><button onclick="change(${f.code},1)">+</button>
+<div class="foodBody"><h3>${f.name}</h3><p>${f.desc||''}</p>
+<div class="foodBottom"><div class="price">${fmt(f.price)} тг</div><button class="addBtn" onclick="change(${f.code},1)">+</button></div></div>
+${cart[f.code]?`<div class="qtyRow"><button onclick="change(${f.code},-1)">−</button><b style="font-size:17px">${cart[f.code]}</b><button onclick="change(${f.code},1)">+</button>
 <div class="spicy"><button class="${(spicy[f.code]||'А')==='А'?'onA':''}" onclick="setSpicy(${f.code},'А')">А ащысыз</button><button class="${spicy[f.code]==='Б'?'onB':''}" onclick="setSpicy(${f.code},'Б')">Б ащы 🌶️</button></div></div>`:''}
-</div>`).join('');}).join('');renderCart();}
+</div>`).join('')+'</div>';}).join('');renderCart();}
 function change(code,d){cart[code]=Math.max(0,(cart[code]||0)+d);renderMenu();}
 function setSpicy(code,s){spicy[code]=s;renderMenu();}
 function cartItems(){return foods.filter(f=>cart[f.code]>0).map(f=>({code:f.code,name:f.name,price:f.price,time:f.time,qty:cart[f.code],spicy:spicy[f.code]||'А'}));}
@@ -577,7 +611,7 @@ if(place==='live'&&!document.getElementById('liveName').value.trim()){alert('А�
 let sum=items.reduce((s,i)=>s+i.price*i.qty,0),mins=Math.max(...items.map(i=>i.time));
 let box=document.getElementById('payScreen');box.style.display='block';
 box.innerHTML=`<h2 style="margin:0;font-size:24px">Алдын ала төлем</h2>
-<p style="font-size:16px;font-weight:700">🏪 ${cafeById(selectedCafe).name}<br>${place==='take'?'🛍️ Алып кету · ~'+mins+' мин күтесіз':place==='live'?'🔴 Эфирден заказ · '+document.getElementById('liveName').value.trim()+' · ~'+mins+' мин':'🍴 Осында жеу · '+tableNo+'-үстел · ~'+mins+' мин'}</p>
+<p style="font-size:16px;font-weight:700">🏪 ${esc(cafeById(selectedCafe).name)}<br>${place==='take'?'🛍️ Алып кету · ~'+mins+' мин күтесіз':place==='live'?'🔴 Эфирден заказ · '+document.getElementById('liveName').value.trim()+' · ~'+mins+' мин':'🍴 Осында жеу · '+tableNo+'-үстел · ~'+mins+' мин'}</p>
 ${pay==='Kaspi QR'?'<div class="qr"><span>Kaspi QR</span></div><p style="font-size:16px;font-weight:700">Kaspi қосымшасымен сканерлеңіз</p>':'<div style="font-size:64px">💳</div><p style="font-size:16px;font-weight:700">Картаны немесе телефонды терминалға тигізіңіз</p>'}
 <button class="btn3d green" style="width:100%;font-size:18px;padding:16px" id="confirmPayBtn" onclick="confirmPay()">Төлеу · ${fmt(sum)} тг</button>
 <p style="color:var(--muted);font-weight:600;font-size:14px">Демо: нақты ақша алынбайды.</p>`;
@@ -588,7 +622,7 @@ async function placeOrder(){let items=cartItems();if(!items.length)return;await 
 let takeNo=myOrders().filter(o=>o.place==='Алып кету').length+1;
 let order={id:Date.now(),date:new Date().toISOString(),cafeId:selectedCafe,cafeName:cafeById(selectedCafe).name,items:items,sum:items.reduce((s,i)=>s+i.price*i.qty,0),pay:pay,place:place==='table'?'Үстел №'+tableNo:place==='live'?'Эфир · '+(document.getElementById('liveName').value.trim()||'Қонақ'):'Алып кету',takeNo:place==='take'?takeNo:null,status:'waiting',readyAt:null,etaOffsetMin:0,closed:false,archived:false};
 orders.push(order);myOrderIds.push(order.id);localStorage.setItem('qulja_mine',JSON.stringify(myOrderIds));cart={};await save();renderAll();
-document.getElementById('myOrder').scrollIntoView({behavior:'smooth'});}
+window.scrollTo({top:0,behavior:'smooth'});}
 function timeLeft(o){if(o.status!=='cooking'||!o.readyAt)return '00:00';let sec=Math.max(0,Math.floor((o.readyAt-Date.now())/1000));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
 function renderChef(){
 let list=myOrders().filter(o=>o.status!=='ready'&&o.status!=='cancelled'&&!o.archived);
@@ -754,10 +788,10 @@ if(!name){alert('Тағамның атын жазыңыз.');return;}
 if(!price){alert('Бағасын жазыңыз.');return;}
 if(!time){alert('Дайындау уақытын жазыңыз.');return;}
 let f={code:code,name:name,desc:document.getElementById('newDesc').value.trim(),price:price,time:time,cat:document.getElementById('newCat').value,photo:newPhotoData,cafeId:manageCafe};
-added=added.filter(a=>!(a.code===f.code&&(a.cafeId||'qulzha1')===manageCafe&&!a.hideFood&&!a.cafeState));added.push(f);rebuildFoods();newPhotoData='';
+added=added.filter(a=>!(a.code===f.code&&(a.cafeId||'qulzha1')===manageCafe&&!a.hideFood&&!a.cafeState&&!a.cafeSettings));added.push(f);rebuildFoods();newPhotoData='';
 document.getElementById('photoPreview').style.display='none';
 await save();renderAll();alert('✅ '+cafeById(manageCafe).name+': '+f.code+' · '+f.name+' мәзірге қосылды.');}
-async function deleteFood(code){let f=manageFoods.find(x=>x.code===code);if(confirm((f?f.name:'Тағам')+' осы кафенің мәзірінен алынады. Өшіресіз бе?')){await loadData();added=added.filter(a=>!(a.code===code&&(a.cafeId||'qulzha1')===manageCafe&&!a.cafeState));added.push({code:code,removed:true,cafeId:manageCafe});rebuildFoods();await save();renderAll();}}
+async function deleteFood(code){let f=manageFoods.find(x=>x.code===code);if(confirm((f?f.name:'Тағам')+' осы кафенің мәзірінен алынады. Өшіресіз бе?')){await loadData();added=added.filter(a=>!(a.code===code&&(a.cafeId||'qulzha1')===manageCafe&&!a.cafeState&&!a.cafeSettings));added.push({code:code,removed:true,cafeId:manageCafe});rebuildFoods();await save();renderAll();}}
 function addExistPhoto(code){existPhotoCode=code;document.getElementById('existPhotoInput').click();}
 function existPhotoChosen(e){let file=e.target.files[0];if(!file)return;
 if(file.size>8*1024*1024){alert('Фото 8 МБ-тан үлкен.');return;}
@@ -812,7 +846,7 @@ o.status!=='ready'?`<div style="margin-top:18px;background:var(--soft);border-ra
 }).join('');}
 function renderAll(){renderCafes();renderAdmin();renderTables();renderMenu();renderChef();renderManager();renderAdded();renderMy();}
 renderAll();loadData();
-setInterval(()=>{renderChef();renderMy();if(document.getElementById('managerView').classList.contains('active'))renderManager();if(document.getElementById('ownerView').classList.contains('active'))renderAdmin();},1000);
+setInterval(()=>{renderChef();renderMy();if(document.getElementById('managerView').classList.contains('active'))renderManager();},1000);
 </script>
 </body>
 </html>
