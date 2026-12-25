@@ -70,8 +70,25 @@ footer hr{border:none;border-top:2px solid var(--line);margin:16px 0}
 .cafeManage{display:flex;align-items:center;gap:8px;background:#f3ecd2;border:2px solid var(--line);border-radius:18px;padding:12px;margin:10px 0;flex-wrap:wrap}
 .cafeManage b{font-size:17px;flex:1;min-width:140px}
 .cafeManage.hiddenCafe{opacity:.55}
-.eyeBtn{border:none;border-radius:99px;padding:10px 16px;font-weight:900;font-family:inherit;font-size:15px;cursor:pointer;background:var(--deep);color:#fff}
-.eyeBtn.off{background:#6f6f6a}
+.switch{position:relative;width:74px;height:42px;flex:0 0 74px;cursor:pointer}
+.switch input{display:none}
+.switch .track{position:absolute;inset:0;background:#9a9a92;border-radius:99px;transition:.25s}
+.switch .track:before{content:"🙈";position:absolute;left:4px;top:4px;width:34px;height:34px;background:#fff;border-radius:50%;display:grid;place-items:center;font-size:18px;transition:.25s}
+.switch input:checked + .track{background:var(--green)}
+.switch input:checked + .track:before{content:"👁️";transform:translateX(32px)}
+.switchLabel{font-weight:900;font-size:14px}
+.adminHero{margin:12px;border-radius:26px;padding:18px;color:#fff;background:linear-gradient(165deg,#1d2f12,#060d02)}
+.adminHero h2{margin:0;font-size:28px}.adminHero p{color:#c8d4ab;font-weight:700}
+.adminTotal{color:var(--yellow);font-size:40px;font-weight:900;line-height:1.1}
+.adminCard{margin:12px;background:var(--card);border:3px solid var(--deep);border-radius:24px;padding:16px}
+.adminCard.hiddenCafe{opacity:.55;border-color:#9a9a92}
+.adminTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.adminTop b{font-size:20px;font-weight:900;flex:1;min-width:150px}
+.adminStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.adminStat{background:#f6efda;border-radius:16px;padding:11px 13px}
+.adminStat small{color:var(--muted);font-weight:800;font-size:13px}
+.adminStat b{display:block;font-size:22px;font-weight:900}
+.adminBtns{display:flex;gap:8px;flex-wrap:wrap}.adminBtns button{flex:1;padding:12px 6px;font-size:15px}
 .photoBox{border:3px dashed var(--deep);border-radius:22px;padding:28px 14px;text-align:center;cursor:pointer}
 .photoBox .ic{font-size:52px;color:var(--deep)}.photoBox b{display:block;font-size:22px;color:var(--deep);margin:8px 0}
 .photoBox span{color:var(--muted);font-size:15px;font-weight:600}.photoBox img{width:100%;height:200px;object-fit:cover;border-radius:16px;display:none}
@@ -83,7 +100,7 @@ footer hr{border:none;border-top:2px solid var(--line);margin:16px 0}
 .existTop>div[style]{flex:1 1 170px!important;min-width:170px!important}
 .existTop h3{margin:0 0 4px;font-size:16px;overflow-wrap:break-word}
 .existPrice{width:100%;font-weight:900;font-size:15px}
-.existBtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.existBtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
 .photoBtn{border:3px solid var(--deep);background:#fff;color:var(--deep);border-radius:99px;padding:9px 14px;font-weight:900;font-family:inherit;font-size:14px;cursor:pointer}
 .removeBtn{border:2px solid var(--line);background:#fff;color:var(--red);border-radius:99px;padding:9px 14px;font-weight:900;font-family:inherit;font-size:14px;cursor:pointer}
 .darkHero{margin:12px;border-radius:32px;padding:20px;color:#fff;background:linear-gradient(165deg,#1d2f12,#060d02)}
@@ -292,14 +309,12 @@ details.monthBox summary{font-size:18px;font-weight:900;cursor:pointer}
 </div>
 
 <div class="view" id="ownerView">
-<div class="ownerHero"><div class="ownerTop"><h1>Кафелер<br>және<br>мәзір</h1><button class="btn3d" onclick="show('clientView')">← Мәзірге қайту</button></div>
-<p>Бұл — бөлек бет. Кафені жасырсаңыз клиент көрмейді, қайта қоссаңыз шығады.</p></div>
-<div class="template"><h2>🏪 Кафелер</h2>
-<span class="lockBadge">🔒 Тек кафе иесіне көрінеді · клиент көрмейді</span>
-<p>👁️ батырмасы — кафені қосу/жасыру. Кафе атын бассаңыз, сол кафенің мәзірін өңдейсіз.</p>
-<div id="cafeManageList"></div>
-</div>
+<div class="ownerHero"><div class="ownerTop"><h1>👑 Бас<br>панель</h1><button class="btn3d" onclick="show('clientView')">← Мәзірге қайту</button></div>
+<p>Тек сенікі. Барлық кафені бір жерден көріп, басқарып отырасың.</p></div>
+<div class="adminHero" id="adminSummary"></div>
+<div id="adminList"></div>
 <div class="template"><h2 id="ownerMenuTitle">▦ Мәзір шаблоны</h2>
+<span class="lockBadge">🔒 Тек кафе иесіне көрінеді · клиент көрмейді</span>
 <p id="codesText"></p>
 <div class="photoBox" onclick="document.getElementById('photoInput').click()">
 <img id="photoPreview">
@@ -314,7 +329,7 @@ details.monthBox summary{font-size:18px;font-weight:900;cursor:pointer}
 <div class="field"><label>Бөлімі</label><select id="newCat"><option value="hot">Ыстық тамақтар</option><option value="lagman">Лагмандар</option><option value="main">Екінші тағамдар</option><option value="salad">Салаттар</option></select></div>
 <button class="btn3d green" style="width:100%;font-size:18px;padding:16px" onclick="addFood()">+&nbsp; Мәзірге қосу</button>
 <h2 style="margin:22px 0 4px;font-size:22px">Мәзірдегі тағамдар</h2>
-<p>👁️ — тағамды жасыру/қайта қосу. Жасырылған тағамды клиент көрмейді.</p>
+<p>Тумблер — тағамды жасыру/қайта қосу. Жасырылған тағамды клиент көрмейді.</p>
 <div id="addedList"></div></div>
 </div>
 
@@ -373,9 +388,12 @@ const DAYS=['Жексенбі','Дүйсенбі','Сейсенбі','Сәрсе
 const TABLE_WORDS=['','Бірінші','Екінші','Үшінші','Төртінші','Бесінші','Алтыншы'];
 let saving=false;
 let soundOn=false,audioCtx=null,knownOrders=null,knownStatus={};
-function myOrders(){return orders.filter(o=>(o.cafeId||'qulzha1')===selectedCafe);}
+function ordersOf(cafeId){return orders.filter(o=>(o.cafeId||'qulzha1')===cafeId);}
+function myOrders(){return ordersOf(selectedCafe);}
 function setCafe(id){selectedCafe=id;manageCafe=id;localStorage.setItem('qulja_cafe',id);cart={};rebuildFoods();renderAll();}
-function setManageCafe(id){manageCafe=id;rebuildFoods();renderAll();}
+function setManageCafe(id){manageCafe=id;rebuildFoods();renderAll();
+let el=document.getElementById('ownerMenuTitle');if(el)el.scrollIntoView({behavior:'smooth'});}
+function adminOpen(id,view){selectedCafe=id;manageCafe=id;localStorage.setItem('qulja_cafe',id);cart={};rebuildFoods();show(view);}
 async function toggleCafe(id){await loadData();let hidden=!cafeHidden(id);
 added=added.filter(a=>a.cafeState!==id);added.push({cafeState:id,hidden:hidden});
 if(hidden&&selectedCafe===id){let vis=CAFES.find(c=>!cafeHidden(c.id));if(vis)selectedCafe=vis.id;}
@@ -475,7 +493,7 @@ setInterval(loadData,4000);
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo(0,0);renderAll();}
 function openManager(){if(prompt('🔐 Менеджер паролі:')==='1111'){show('managerView');enableSound();}else alert('❌ Қате пароль');}
 function openChef(){if(prompt('🔐 Аспаз паролі:')==='2222'){show('chefView');enableSound();}else alert('❌ Қате пароль');}
-function openOwner(){if(prompt('🔐 Кафе иесі паролі:')==='20270218')show('ownerView');else alert('❌ Қате пароль');}
+function openOwner(){if(prompt('🔐 Бас панель паролі:')==='20270218')show('ownerView');else alert('❌ Қате пароль');}
 function setPlace(p){place=p;
 document.getElementById('placeTableCard').classList.toggle('on',p==='table');
 document.getElementById('placeTakeCard').classList.toggle('on',p==='take');
@@ -499,12 +517,44 @@ document.getElementById('logoText').textContent=cur.name+'!';
 document.getElementById('welcomeTitle').textContent=cur.name+' – қош келдіңіз!';
 document.getElementById('chefBrand').textContent=cur.short;
 document.getElementById('managerTitle').innerHTML=cur.name+'<br>Менеджер кабинеті';
-document.getElementById('cafeManageList').innerHTML=CAFES.map(c=>{
-let h=cafeHidden(c.id);
-return `<div class="cafeManage ${h?'hiddenCafe':''}"><b>🏪 ${c.name}${h?' · жасырылған':''}</b>
-<button class="btn3d ${c.id===manageCafe?'green':''}" onclick="setManageCafe('${c.id}')">${c.id===manageCafe?'✓ Мәзірі ашық':'Мәзірін ашу'}</button>
-<button class="eyeBtn ${h?'off':''}" onclick="toggleCafe('${c.id}')">${h?'👁️ Қосу':'🙈 Жасыру'}</button></div>`;}).join('');
 document.getElementById('ownerMenuTitle').textContent='▦ '+cafeById(manageCafe).name+' мәзірі';
+}
+function renderAdmin(){
+let now=new Date();
+let allToday=orders.filter(o=>isToday(o)&&o.status!=='cancelled');
+let total=allToday.reduce((s,o)=>s+o.sum,0);
+let visCount=CAFES.filter(c=>!cafeHidden(c.id)).length;
+document.getElementById('adminSummary').innerHTML=`
+<h2>📊 Бүгін барлық кафе</h2>
+<p>${now.getDate()} ${MONTHS[now.getMonth()]}, ${DAYS[now.getDay()]} · көрініп тұрған кафе: ${visCount} / ${CAFES.length}</p>
+<div class="adminTotal">${fmt(total)} тг</div>
+<p>Бүгінгі заказ: ${allToday.length} · 🔴 Жаңа: ${orders.filter(o=>!o.archived&&o.status==='waiting').length} · 🟢 Пісіп жатыр: ${orders.filter(o=>!o.archived&&o.status==='cooking').length} · ⚪ Дайын: ${orders.filter(o=>!o.archived&&o.status==='ready').length}</p>
+<button class="btn3d" onclick="loadData()">↻ Жаңарту</button>`;
+document.getElementById('adminList').innerHTML=CAFES.map(c=>{
+let h=cafeHidden(c.id);
+let mine=ordersOf(c.id);
+let today=mine.filter(o=>isToday(o)&&o.status!=='cancelled');
+let sum=today.reduce((s,o)=>s+o.sum,0);
+let nw=mine.filter(o=>!o.archived&&o.status==='waiting').length;
+let cook=mine.filter(o=>!o.archived&&o.status==='cooking').length;
+let ready=mine.filter(o=>!o.archived&&o.status==='ready').length;
+let last=mine.length?mine[mine.length-1]:null;
+return `<div class="adminCard ${h?'hiddenCafe':''}">
+<div class="adminTop"><b>🏪 ${c.name}</b>
+<span class="switchLabel">${h?'Жасырылған':'Көрініп тұр'}</span>
+<label class="switch"><input type="checkbox" ${h?'':'checked'} onchange="toggleCafe('${c.id}')"><span class="track"></span></label></div>
+<div class="adminStats">
+<div class="adminStat"><small>💰 Бүгінгі касса</small><b>${fmt(sum)} тг</b></div>
+<div class="adminStat"><small>🧾 Бүгінгі заказ</small><b>${today.length}</b></div>
+<div class="adminStat"><small>🔴 Жаңа · 🟢 Пісіп жатыр</small><b>${nw} · ${cook}</b></div>
+<div class="adminStat"><small>⚪ Дайын · соңғы заказ</small><b>${ready} · ${last?hhmm(last.date):'—'}</b></div>
+</div>
+<div class="adminBtns">
+<button class="btn3d ${c.id===manageCafe?'green':''}" onclick="setManageCafe('${c.id}')">${c.id===manageCafe?'✓ Мәзірі ашық':'🍽️ Мәзірі'}</button>
+<button class="btn3d" onclick="adminOpen('${c.id}','managerView')">🧑‍💼 Менеджер</button>
+<button class="btn3d" onclick="adminOpen('${c.id}','chefView')">👨‍🍳 Аспаз</button>
+<button class="btn3d" onclick="adminOpen('${c.id}','clientView')">👀 Клиент көзімен</button>
+</div></div>`;}).join('');
 }
 function renderMenu(){
 document.getElementById('menuList').innerHTML=sections.map(([cat,title])=>{
@@ -724,7 +774,7 @@ document.getElementById('addedList').innerHTML=manageFoods.map(f=>`
 <div class="existCard ${f.hidden?'hiddenFood':''}"><div class="existTop"><div class="chefIcon">👨‍🍳</div><span class="codePill">${f.code}</span>
 <div style="flex:1;min-width:0"><h3>${f.name}${f.desc?' · <span style="color:var(--muted)">'+f.desc+'</span>':''}${f.hidden?' · 🙈 жасырылған':''}</h3></div>
 <div class="existPrice">${fmt(f.price)} тг · ${f.time} мин</div></div>
-<div class="existBtns"><button class="eyeBtn ${f.hidden?'off':''}" onclick="toggleFood(${f.code})">${f.hidden?'👁️ Қосу':'🙈 Жасыру'}</button><button class="photoBtn" onclick="addExistPhoto(${f.code})">📷 Фото қосу</button><button class="removeBtn" onclick="deleteFood(${f.code})">🗑️ Алу</button></div></div>`).join('');}
+<div class="existBtns"><span class="switchLabel">${f.hidden?'Жасырылған':'Көрініп тұр'}</span><label class="switch"><input type="checkbox" ${f.hidden?'':'checked'} onchange="toggleFood(${f.code})"><span class="track"></span></label><button class="photoBtn" onclick="addExistPhoto(${f.code})">📷 Фото қосу</button><button class="removeBtn" onclick="deleteFood(${f.code})">🗑️ Алу</button></div></div>`).join('');}
 function clearMy(id){try{speechSynthesis.cancel();}catch(e){}myOrderIds=myOrderIds.filter(x=>x!==id);localStorage.setItem('qulja_mine',JSON.stringify(myOrderIds));renderMy();}
 function renderMy(){let box=document.getElementById('myOrder');
 let mine=myOrderIds.map(id=>orders.find(x=>x.id===id)).filter(Boolean);
@@ -762,9 +812,9 @@ ${body}
 ${o.status!=='ready'?`<button class="btn3d" style="margin-top:16px" onclick="clearMy(${o.id})">✕ Жабу</button>`:''}
 </div>`;
 }).join('');}
-function renderAll(){renderCafes();renderTables();renderMenu();renderChef();renderManager();renderAdded();renderMy();}
+function renderAll(){renderCafes();renderAdmin();renderTables();renderMenu();renderChef();renderManager();renderAdded();renderMy();}
 renderAll();loadData();
-setInterval(()=>{renderChef();renderMy();if(document.getElementById('managerView').classList.contains('active'))renderManager();},1000);
+setInterval(()=>{renderChef();renderMy();if(document.getElementById('managerView').classList.contains('active'))renderManager();if(document.getElementById('ownerView').classList.contains('active'))renderAdmin();},1000);
 </script>
 </body>
 </html>
