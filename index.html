@@ -99,7 +99,7 @@ footer{margin:20px 12px;text-align:center;color:var(--muted);font-weight:700;whi
 .adminStat b{display:block;font-size:22px}
 .adminBtns{display:flex;gap:8px;flex-wrap:wrap}.adminBtns button{flex:1;padding:12px 6px;font-size:15px}
 .adminEdit{background:#f6efda;border-radius:18px;padding:12px;margin:12px 0}
-.adminEdit .field{margin:8px 0}.adminEdit input,.adminEdit textarea{padding:11px;font-size:15px}
+.adminEdit .field{margin:8px 0}.adminEdit input,.adminEdit textarea,.adminEdit select{padding:11px;font-size:15px}
 .infoToggleRow{display:flex;align-items:center;gap:8px;margin:10px 0}
 .linkBox{background:#12240a;color:#d8f2b8;border-radius:16px;padding:12px;margin:12px 0;word-break:break-all;font-weight:800;font-size:14px}
 .photoBox{border:3px dashed var(--deep);border-radius:22px;padding:28px 14px;text-align:center;cursor:pointer}
@@ -204,11 +204,11 @@ footer{margin:20px 12px;text-align:center;color:var(--muted);font-weight:700;whi
 <div class="roleCard yellow" onclick="openManager()"><b>МЕНЕДЖЕР</b><span>тапсырыс қабылдайды!</span></div>
 <div class="roleCard orange" onclick="openChef()"><b>АСПАЗ</b><span>дәмге ғашық етеді!</span></div>
 <div class="roleCard purple" id="cafeOwnerCard" style="display:none" onclick="openCafeOwner()"><b>👑 КАФЕ ИЕСІ</b><span>мәзір мен баптаулар</span></div></div>
-<div class="panel" style="text-align:center">
-<h2 style="margin:0 0 10px;font-size:24px">🔴 Тікелей эфир · @erekshedam</h2>
+<div class="panel" id="livePanel" style="text-align:center">
+<h2 style="margin:0 0 10px;font-size:24px" id="liveTitle">🔴 Тікелей эфир</h2>
 <button class="btn3d red" id="liveBtn" onclick="toggleLive()">🔴 Эфирді көру</button>
 <div id="liveBox" style="display:none;margin-top:12px"><iframe id="liveFrame" style="width:100%;height:560px;border:none;border-radius:18px" allowfullscreen></iframe></div>
-<p style="color:var(--muted);font-weight:700">Эфирді көріп отырып, төменнен заказ бер 👇 Атың эфирде аталады!</p></div>
+<p style="color:var(--muted);font-weight:700" id="liveNote">Эфирді көріп отырып, төменнен заказ бер 👇 Атың эфирде аталады!</p></div>
 <div class="addCard" id="addCard" onclick="openOwner()"><div class="addIcon">▦</div><div><h3>Мәзірге тағам қосу</h3><p>Бөлек бет ашылады · клиент көрмейді</p></div><div class="addPlus">+</div></div>
 <h2>Мәзір</h2>
 <div class="placeRow">
@@ -317,7 +317,8 @@ let added=[],orders=[],reports=[],foods=[],manageFoods=[];
 function cafeSettings(id){return added.find(a=>a.cafeSettings===id)||{};}
 function cafeById(id){let b=CAFES.find(c=>c.id===id)||CAFES[0],s=cafeSettings(id);
 return{id:b.id,name:s.name||b.name,short:s.name||b.short,tables:s.tables||12,info:s.info||'',showInfo:!!s.showInfo,
-managerPass:s.managerPass||'1111',chefPass:s.chefPass||'2222',ownerPass:s.ownerPass||'3333',blocked:!!s.blocked};}
+managerPass:s.managerPass||'1111',chefPass:s.chefPass||'2222',ownerPass:s.ownerPass||'3333',blocked:!!s.blocked,
+liveOn:s.liveOn!==false,livePlatform:s.livePlatform||'tiktok',liveAccount:s.liveAccount||'erekshedam'};}
 function cafeLink(id){let n=id.replace('qulzha','');
 return location.origin+location.pathname+'?cafe='+n;}
 async function copyLink(id){let link=cafeLink(id);
@@ -391,17 +392,24 @@ let managerPass=document.getElementById('setManagerPass_'+id).value.trim()||'111
 let chefPass=document.getElementById('setChefPass_'+id).value.trim()||'2222';
 let ownerEl=document.getElementById('setOwnerPass_'+id);
 let ownerPass=ownerEl?ownerEl.value.trim()||'3333':cafeById(id).ownerPass;
+let liveOn=document.getElementById('setLiveOn_'+id).checked;
+let livePlatform=document.getElementById('setLivePlatform_'+id).value;
+let liveAccount=document.getElementById('setLiveAccount_'+id).value.trim().replace('@','').replace(/https?:\/\/(www\.)?(tiktok|instagram)\.com\//,'').replace(/\/.*$/,'');
 await loadData();let old=cafeSettings(id);
 added=added.filter(a=>a.cafeSettings!==id);
 added.push({cafeSettings:id,name:name,tables:Math.max(1,Math.min(100,tables)),info:info,showInfo:showInfo,
-managerPass:managerPass,chefPass:chefPass,ownerPass:ownerPass,blocked:!!old.blocked});
+managerPass:managerPass,chefPass:chefPass,ownerPass:ownerPass,blocked:!!old.blocked,
+liveOn:liveOn,livePlatform:livePlatform,liveAccount:liveAccount});
 rebuildFoods();await save();renderAll();alert('✅ Сақталды: '+(name||cafeById(id).name));}
 async function toggleFood(code){await loadData();
 if(foodHidden(manageCafe,code))added=added.filter(a=>!(a.hideFood&&a.cafeId===manageCafe&&a.code===code));
 else added.push({hideFood:true,cafeId:manageCafe,code:code});
 rebuildFoods();await save();renderAll();}
-function toggleLive(){let box=document.getElementById('liveBox'),f=document.getElementById('liveFrame'),b=document.getElementById('liveBtn');
-if(box.style.display==='none'){f.src='https://www.tiktok.com/embed/@erekshedam/live';box.style.display='block';b.textContent='✕ Эфирді жабу';}
+function toggleLive(){let cur=cafeById(selectedCafe);
+if(cur.livePlatform==='instagram'){
+window.open('https://www.instagram.com/'+cur.liveAccount+'/live/','_blank');return;}
+let box=document.getElementById('liveBox'),f=document.getElementById('liveFrame'),b=document.getElementById('liveBtn');
+if(box.style.display==='none'){f.src='https://www.tiktok.com/embed/@'+cur.liveAccount+'/live';box.style.display='block';b.textContent='✕ Эфирді жабу';}
 else{f.src='';box.style.display='none';b.textContent='🔴 Эфирді көру';}}
 function enableSound(){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}
 soundOn=true;playBell();let b=document.getElementById('soundBtn');if(b)b.textContent='🔔 Дауыс қосулы ✓';}
@@ -487,6 +495,12 @@ ownerMenuTitle.textContent='▦ '+cafeById(manageCafe).name+' мәзірі';
 ownerHeroTitle.innerHTML=ownerMode==='cafe'?'👑 Кафе иесі<br>панелі':'👑 Бас<br>панель';
 ownerHeroText.textContent=ownerMode==='cafe'?'Тек өз кафеңді басқарасың: мәзір, баптаулар, парольдер.':'Тек сенікі. Барлық кафені бір жерден көріп, басқарып отырасың.';
 cafeFooter.style.display=(cur.showInfo&&cur.info)?'block':'none';cafeFooter.textContent=cur.info;
+livePanel.style.display=cur.liveOn?'block':'none';
+liveTitle.textContent='🔴 Тікелей эфир · @'+cur.liveAccount;
+if(liveBox.style.display==='none')liveBtn.textContent=cur.livePlatform==='instagram'?'📸 Instagram эфирін ашу':'🔴 Эфирді көру';
+liveNote.textContent=cur.livePlatform==='instagram'
+?'Эфир Instagram-да ашылады. Заказды осы жерден бер, атың эфирде аталады!'
+:'Эфирді көріп отырып, төменнен заказ бер 👇 Атың эфирде аталады!';
 document.title=cur.name;}
 function renderAdmin(){let now=new Date(),all=orders.filter(o=>isToday(o)&&o.status!=='cancelled');
 adminSummary.style.display=ownerMode==='cafe'?'none':'block';
@@ -522,6 +536,14 @@ ${ownerMode==='super'?`<div class="infoToggleRow"><span class="switchLabel">${cu
 <div class="field"><label>👨‍🍳 Аспаз паролі</label><input id="setChefPass_${c.id}" value="${esc(cur.chefPass)}"></div>
 </div>
 <div class="field"><label>👑 ${ownerMode==='cafe'?'Менің паролім':'Кафе иесі паролі'}</label><input id="setOwnerPass_${c.id}" value="${esc(cur.ownerPass)}"></div>
+<div class="field"><label>🔴 Эфир желісі</label>
+<select id="setLivePlatform_${c.id}" style="width:100%;padding:11px;border:2px solid var(--line);border-radius:14px;font-size:15px;margin-top:6px;background:#fff;font-family:inherit">
+<option value="tiktok" ${cur.livePlatform==='tiktok'?'selected':''}>🎵 TikTok</option>
+<option value="instagram" ${cur.livePlatform==='instagram'?'selected':''}>📸 Instagram</option>
+</select></div>
+<div class="field"><label>Эфир парақшасы</label><input id="setLiveAccount_${c.id}" value="${esc(cur.liveAccount)}" placeholder="erekshedam"></div>
+<div class="infoToggleRow"><span class="switchLabel">${cur.liveOn?'🔴 Эфир көрініп тұр':'Эфир жасырылған'}</span>
+<label class="switch"><input type="checkbox" id="setLiveOn_${c.id}" ${cur.liveOn?'checked':''}><span class="track"></span></label></div>
 <div class="infoToggleRow"><span class="switchLabel">${cur.showInfo?'Мәлімет көрініп тұр':'Мәлімет жасырылған'}</span>
 <label class="switch"><input type="checkbox" id="setShowInfo_${c.id}" ${cur.showInfo?'checked':''}><span class="track"></span></label></div>
 <button class="btn3d green" style="width:100%" onclick="saveCafeSettings('${c.id}')">💾 Сақтау</button></div>
