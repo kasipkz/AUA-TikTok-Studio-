@@ -26,7 +26,7 @@ body{margin:0;font-family:Onest,system-ui,sans-serif;color:var(--ink);padding-bo
 .addPlus{margin-left:auto;width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-size:30px;font-weight:900;box-shadow:0 4px 0 #b89a00}
 h2{margin:16px 12px 6px;font-size:26px}h2.green{color:var(--deep)}
 .menuDesc{margin:0 12px;color:var(--muted);font-weight:600}
-.placeRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px}
+.placeRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px}
 .placeCard{position:relative;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px 10px 14px;cursor:pointer;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.06);transition:.15s}
 .placeCard:active{transform:translateY(3px)}
 .placeCard.on{background:linear-gradient(165deg,#2f9e00,#0e2f05);border-color:var(--deep);color:#fff;box-shadow:0 6px 0 rgba(28,114,0,.35)}
@@ -214,7 +214,14 @@ footer{margin:20px 12px;text-align:center;color:var(--muted);font-weight:700;whi
 <div class="placeRow">
 <div class="placeCard on" id="placeTableCard" onclick="setPlace('table')"><div class="placeCheck">✓</div><div class="placeIcon">🍴</div><b>Осында жеу</b><span>Үстелге әкеледі</span></div>
 <div class="placeCard" id="placeTakeCard" onclick="setPlace('take')"><div class="placeCheck">✓</div><div class="placeIcon">🛍️</div><b>Алып кету</b><span>Үйге алып кетесіз</span></div>
-<div class="placeCard" id="placeLiveCard" onclick="setPlace('live')"><div class="placeCheck">✓</div><div class="placeIcon"><div class="liveDot"></div></div><b>Эфирден заказ</b><span>Атың эфирде аталады</span></div></div>
+<div class="placeCard" id="placeLiveCard" onclick="setPlace('live')"><div class="placeCheck">✓</div><div class="placeIcon"><div class="liveDot"></div></div><b>Эфирден заказ</b><span>Атың эфирде аталады</span></div>
+<div class="placeCard" id="placeDeliveryCard" onclick="setPlace('delivery')"><div class="placeCheck">✓</div><div class="placeIcon">🚗</div><b>Доставка</b><span>WhatsApp арқылы келісеміз</span></div></div>
+<div class="panel" id="deliveryBox" style="display:none;text-align:center">
+<div style="font-size:56px">🚗💬</div>
+<h2 style="margin:4px;font-size:22px">Доставка WhatsApp арқылы</h2>
+<p style="color:var(--muted);font-weight:700">Төменнен тағам таңда, сосын мына батырманы бас. Таңдағаның дайын хабарлама болып жазылады, мекенжайыңды қосып жібересің.</p>
+<button class="btn3d green" style="width:100%;padding:16px;font-size:18px" onclick="openWhatsAppDelivery()">💬 WhatsApp-қа жазу</button>
+</div>
 <div class="tables" id="tablesRow">🪑 Үстелді таңда:<div id="tableBtns"></div></div>
 <p class="menuDesc" id="takeNote" style="display:none">Алып кетуде үстел таңдалмайды.</p>
 <div class="field" id="liveNameRow" style="display:none;margin:12px"><label>Атыңды жаз</label><input id="liveName" placeholder="Мысалы: Айбек"></div>
@@ -330,7 +337,7 @@ let b=allCafes().find(c=>c.id===id)||{id:id,name:'Тест ҚҰЛЖА кафе '
 return{id:b.id,name:s.name||b.name,short:s.name||b.short,tables:s.tables||12,info:s.info||'',showInfo:!!s.showInfo,
 managerPass:s.managerPass||'1111',chefPass:s.chefPass||'2222',ownerPass:s.ownerPass||'3333',blocked:!!s.blocked,
 liveOn:s.liveOn!==false,livePlatform:s.livePlatform||'tiktok',liveAccount:s.liveAccount||'erekshedam',
-payUntil:s.payUntil||'',rent:s.rent||''};}
+payUntil:s.payUntil||'',rent:s.rent||'',whatsapp:s.whatsapp||''};}
 function cafeLink(id){let n=id.replace('qulzha','');
 return location.origin+location.pathname+'?cafe='+n;}
 async function copyLink(id){let link=cafeLink(id);
@@ -430,11 +437,14 @@ let payEl=document.getElementById('setPayUntil_'+id);
 let payUntil=payEl?payEl.value:cafeById(id).payUntil;
 let rentEl=document.getElementById('setRent_'+id);
 let rent=rentEl?rentEl.value.trim():cafeById(id).rent;
+let waEl=document.getElementById('setWhatsapp_'+id);
+let whatsapp=waEl?waEl.value.replace(/\D/g,''):cafeById(id).whatsapp;
+if(whatsapp.startsWith('8'))whatsapp='7'+whatsapp.slice(1);
 await loadData();let old=cafeSettings(id);
 added=added.filter(a=>a.cafeSettings!==id);
 added.push({cafeSettings:id,name:name,tables:Math.max(1,Math.min(100,tables)),info:info,showInfo:showInfo,
 managerPass:managerPass,chefPass:chefPass,ownerPass:ownerPass,blocked:!!old.blocked,
-liveOn:liveOn,livePlatform:livePlatform,liveAccount:liveAccount,payUntil:payUntil,rent:rent});
+liveOn:liveOn,livePlatform:livePlatform,liveAccount:liveAccount,payUntil:payUntil,rent:rent,whatsapp:whatsapp});
 rebuildFoods();await save();renderAll();alert('✅ Сақталды: '+(name||cafeById(id).name));}
 async function toggleFood(code){await loadData();
 if(foodHidden(manageCafe,code))added=added.filter(a=>!(a.hideFood&&a.cafeId===manageCafe&&a.code===code));
@@ -500,9 +510,20 @@ function openCafeOwner(){let c=cafeById(selectedCafe);
 if(prompt('👑 '+c.name+'\nКафе иесі паролі:')===c.ownerPass){
 ownerMode='cafe';manageCafe=selectedCafe;rebuildFoods();show('ownerView');}else alert('❌ Қате пароль');}
 function setPlace(p){place=p;
-placeTableCard.classList.toggle('on',p==='table');placeTakeCard.classList.toggle('on',p==='take');placeLiveCard.classList.toggle('on',p==='live');
+placeTableCard.classList.toggle('on',p==='table');placeTakeCard.classList.toggle('on',p==='take');
+placeLiveCard.classList.toggle('on',p==='live');placeDeliveryCard.classList.toggle('on',p==='delivery');
 tablesRow.style.display=p==='table'?'block':'none';takeNote.style.display=p==='take'?'block':'none';
-liveNameRow.style.display=p==='live'?'block':'none';}
+liveNameRow.style.display=p==='live'?'block':'none';
+deliveryBox.style.display=p==='delivery'?'block':'none';
+if(p==='delivery')deliveryBox.scrollIntoView({behavior:'smooth'});}
+function openWhatsAppDelivery(){let cur=cafeById(selectedCafe);
+if(!cur.whatsapp)return alert('Бұл кафе доставка нөмірін әлі қойған жоқ.');
+let items=cartItems(),sum=items.reduce((s,i)=>s+i.price*i.qty,0);
+let text='Сәлеметсіз бе! '+cur.name+' доставкаға заказ бергім келеді 🚗\n';
+if(items.length)text+=items.map(i=>i.code+'-'+i.spicy+' '+i.name+' ×'+i.qty+' = '+fmt(i.price*i.qty)+' тг').join('\n')
++'\nБарлығы: '+fmt(sum)+' тг\n';
+text+='Мекенжайым: ';
+window.open('https://wa.me/'+cur.whatsapp+'?text='+encodeURIComponent(text),'_blank');}
 function setTable(n){tableNo=n;renderTables();}
 function renderTables(){let c=cafeById(selectedCafe).tables;if(tableNo>c)tableNo=1;
 tableBtns.innerHTML=Array.from({length:c},(_,i)=>i+1).map(n=>`<button class="tableBtn ${n===tableNo?'on':''}" onclick="setTable(${n})">${n}</button>`).join('');}
@@ -575,6 +596,7 @@ ${ownerMode==='super'?`<div class="infoToggleRow"><span class="switchLabel">${cu
 <div class="field"><label>Кафенің аты</label><input id="setName_${c.id}" value="${esc(cur.name)}"></div>
 <div class="field"><label>Үстел саны</label><input id="setTables_${c.id}" type="number" value="${cur.tables}"></div>
 <div class="field"><label>Мекенжайы, телефоны</label><textarea id="setInfo_${c.id}" rows="2" placeholder="Луговский 29 · 8 777 349 44 12">${esc(cur.info)}</textarea></div>
+<div class="field"><label>💬 Доставка WhatsApp нөмірі</label><input id="setWhatsapp_${c.id}" value="${esc(cur.whatsapp)}" placeholder="8 777 349 44 12"></div>
 <div class="grid2">
 <div class="field"><label>🧑‍💼 Менеджер паролі</label><input id="setManagerPass_${c.id}" value="${esc(cur.managerPass)}"></div>
 <div class="field"><label>👨‍🍳 Аспаз паролі</label><input id="setChefPass_${c.id}" value="${esc(cur.chefPass)}"></div>
@@ -624,6 +646,7 @@ payBtn.textContent='Алдын ала төлеу · '+fmt(sum)+' тг';
 cartList.innerHTML=items.map(i=>`<div>${i.code}-${i.spicy} ${i.name} ×${i.qty} = ${fmt(i.price*i.qty)} тг</div>`).join('')
 +`<hr><b>Барлығы · ~${Math.max(...items.map(i=>i.time),0)} мин · ${fmt(sum)} тг</b>`;}
 function openPay(){let items=cartItems();if(!items.length)return;
+if(place==='delivery'){openWhatsAppDelivery();return;}
 if(place==='live'&&!liveName.value.trim()){alert('Атыңды жаз, эфирде аталады 🔴');liveName.focus();return;}
 let sum=items.reduce((s,i)=>s+i.price*i.qty,0),mins=Math.max(...items.map(i=>i.time));
 payScreen.style.display='block';
