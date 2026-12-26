@@ -289,7 +289,8 @@ const CAFES=[
 let added=[],orders=[],reports=[],foods=[],manageFoods=[];
 function cafeSettings(id){return added.find(a=>a.cafeSettings===id)||{};}
 function cafeById(id){let b=CAFES.find(c=>c.id===id)||CAFES[0],s=cafeSettings(id);
-return{id:b.id,name:s.name||b.name,short:s.name||b.short,tables:s.tables||12,info:s.info||'',showInfo:!!s.showInfo};}
+return{id:b.id,name:s.name||b.name,short:s.name||b.short,tables:s.tables||12,info:s.info||'',showInfo:!!s.showInfo,
+managerPass:s.managerPass||'1111',chefPass:s.chefPass||'2222'};}
 let selectedCafe=localStorage.getItem('qulja_cafe')||'qulzha1',manageCafe=selectedCafe;
 const IMG={hot:'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=900&q=80',lagman:'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=900&q=80',main:'https://images.unsplash.com/photo-1544025162-d76694265947?w=900&q=80',salad:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&q=80',plov:'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=900&q=80',bread:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=900&q=80'};
 const baseFoods=[
@@ -349,8 +350,10 @@ let name=document.getElementById('setName_'+id).value.trim();
 let tables=+document.getElementById('setTables_'+id).value||12;
 let info=document.getElementById('setInfo_'+id).value.trim();
 let showInfo=document.getElementById('setShowInfo_'+id).checked;
+let managerPass=document.getElementById('setManagerPass_'+id).value.trim()||'1111';
+let chefPass=document.getElementById('setChefPass_'+id).value.trim()||'2222';
 await loadData();added=added.filter(a=>a.cafeSettings!==id);
-added.push({cafeSettings:id,name:name,tables:Math.max(1,Math.min(100,tables)),info:info,showInfo:showInfo});
+added.push({cafeSettings:id,name:name,tables:Math.max(1,Math.min(100,tables)),info:info,showInfo:showInfo,managerPass:managerPass,chefPass:chefPass});
 rebuildFoods();await save();renderAll();alert('✅ Сақталды: '+(name||cafeById(id).name));}
 async function toggleFood(code){await loadData();
 if(foodHidden(manageCafe,code))added=added.filter(a=>!(a.hideFood&&a.cafeId===manageCafe&&a.code===code));
@@ -403,8 +406,10 @@ try{await fetch(API+'/data',{method:'POST',headers:{'Content-Type':'application/
 syncStatus.textContent='✅ Сақталды '+new Date().toLocaleTimeString('kk-KZ');}catch(e){}saving=false;}
 setInterval(loadData,4000);
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo(0,0);renderAll();}
-function openManager(){if(prompt('🔐 Менеджер паролі:')==='1111'){show('managerView');enableSound();}else alert('❌ Қате пароль');}
-function openChef(){if(prompt('🔐 Аспаз паролі:')==='2222'){show('chefView');enableSound();}else alert('❌ Қате пароль');}
+function openManager(){let c=cafeById(selectedCafe);
+if(prompt('🔐 '+c.name+'\nМенеджер паролі:')===c.managerPass){show('managerView');enableSound();}else alert('❌ Қате пароль');}
+function openChef(){let c=cafeById(selectedCafe);
+if(prompt('🔐 '+c.name+'\nАспаз паролі:')===c.chefPass){show('chefView');enableSound();}else alert('❌ Қате пароль');}
 function openOwner(){if(prompt('🔐 Бас панель паролі:')==='20270218')show('ownerView');else alert('❌ Қате пароль');}
 function setPlace(p){place=p;
 placeTableCard.classList.toggle('on',p==='table');placeTakeCard.classList.toggle('on',p==='take');placeLiveCard.classList.toggle('on',p==='live');
@@ -447,6 +452,10 @@ return `<div class="adminCard ${h?'hiddenCafe':''}">
 <div class="field"><label>Кафенің аты</label><input id="setName_${c.id}" value="${esc(cur.name)}"></div>
 <div class="field"><label>Үстел саны</label><input id="setTables_${c.id}" type="number" value="${cur.tables}"></div>
 <div class="field"><label>Мекенжайы, телефоны</label><textarea id="setInfo_${c.id}" rows="2" placeholder="Луговский 29 · 8 777 349 44 12">${esc(cur.info)}</textarea></div>
+<div class="grid2">
+<div class="field"><label>🧑‍💼 Менеджер паролі</label><input id="setManagerPass_${c.id}" value="${esc(cur.managerPass)}"></div>
+<div class="field"><label>👨‍🍳 Аспаз паролі</label><input id="setChefPass_${c.id}" value="${esc(cur.chefPass)}"></div>
+</div>
 <div class="infoToggleRow"><span class="switchLabel">${cur.showInfo?'Мәлімет көрініп тұр':'Мәлімет жасырылған'}</span>
 <label class="switch"><input type="checkbox" id="setShowInfo_${c.id}" ${cur.showInfo?'checked':''}><span class="track"></span></label></div>
 <button class="btn3d green" style="width:100%" onclick="saveCafeSettings('${c.id}')">💾 Сақтау</button></div>
