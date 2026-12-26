@@ -310,15 +310,27 @@ const CAFES=[
 {id:'qulzha7',name:'Тест ҚҰЛЖА кафе 7',short:'ҚҰЛЖА 7'}];
 const urlParams=new URLSearchParams(location.search);
 const cafeParam=(urlParams.get('cafe')||'').trim().toLowerCase();
-const lockedCafe=CAFES.find(c=>c.id===cafeParam||c.id==='qulzha'+cafeParam);
-const LOCKED=!!lockedCafe;
+const lockedId=/^\d+$/.test(cafeParam)?'qulzha'+cafeParam:(/^qulzha\d+$/.test(cafeParam)?cafeParam:null);
+const LOCKED=!!lockedId;
 let ownerMode='super';
 let added=[],orders=[],reports=[],foods=[],manageFoods=[];
+function allCafes(){let list=[...CAFES];
+added.forEach(a=>{if(a.newCafe&&!list.some(c=>c.id===a.newCafe)){
+let n=a.newCafe.replace('qulzha','');
+list.push({id:a.newCafe,name:'Тест ҚҰЛЖА кафе '+n,short:'ҚҰЛЖА '+n});}});
+return list.sort((a,b)=>+a.id.replace('qulzha','')-+b.id.replace('qulzha',''));}
+async function addCafe(){await loadData();
+let n=Math.max(...allCafes().map(c=>+c.id.replace('qulzha','')))+1;
+if(!confirm('Жаңа кафе қосылады: '+n+'-кафе. Қосамыз ба?'))return;
+added.push({newCafe:'qulzha'+n});await save();renderAll();
+alert('✅ '+n+'-кафе қосылды!\nСілтемесі: '+cafeLink('qulzha'+n));}
 function cafeSettings(id){return added.find(a=>a.cafeSettings===id)||{};}
-function cafeById(id){let b=CAFES.find(c=>c.id===id)||CAFES[0],s=cafeSettings(id);
+function cafeById(id){let n=id.replace('qulzha','');
+let b=allCafes().find(c=>c.id===id)||{id:id,name:'Тест ҚҰЛЖА кафе '+n,short:'ҚҰЛЖА '+n},s=cafeSettings(id);
 return{id:b.id,name:s.name||b.name,short:s.name||b.short,tables:s.tables||12,info:s.info||'',showInfo:!!s.showInfo,
 managerPass:s.managerPass||'1111',chefPass:s.chefPass||'2222',ownerPass:s.ownerPass||'3333',blocked:!!s.blocked,
-liveOn:s.liveOn!==false,livePlatform:s.livePlatform||'tiktok',liveAccount:s.liveAccount||'erekshedam'};}
+liveOn:s.liveOn!==false,livePlatform:s.livePlatform||'tiktok',liveAccount:s.liveAccount||'erekshedam',
+payUntil:s.payUntil||'',rent:s.rent||''};}
 function cafeLink(id){let n=id.replace('qulzha','');
 return location.origin+location.pathname+'?cafe='+n;}
 async function copyLink(id){let link=cafeLink(id);
@@ -334,7 +346,16 @@ w.document.write('<html><head><title>'+cur.name+'</title></head>'+
 '<p style="font-size:16px;color:#555">'+link+'</p>'+
 '<script>setTimeout(function(){window.print()},600)<\/script></body></html>');
 w.document.close();}
-let selectedCafe=lockedCafe?lockedCafe.id:(localStorage.getItem('qulja_cafe')||'qulzha1'),manageCafe=selectedCafe;
+function payBadge(cur){if(!cur.payUntil)return '';
+let today=new Date();today.setHours(0,0,0,0);
+let end=new Date(cur.payUntil+'T00:00:00');
+let days=Math.round((end-today)/86400000);
+let d=end.getDate()+' '+MONTHS[end.getMonth()]+' '+end.getFullYear();
+let rent=cur.rent?' · '+fmt(+cur.rent)+' тг':'';
+if(days<0)return `<div style="background:#ff2400;color:#fff;border-radius:16px;padding:12px;margin:12px 0;font-weight:900">🔴 Төлем мерзімі өтті! ${-days} күн бұрын (${d})${rent}</div>`;
+if(days<=10)return `<div style="background:#ffd60a;color:#231a05;border-radius:16px;padding:12px;margin:12px 0;font-weight:900">🟡 Төлемге ${days} күн қалды (${d})${rent}</div>`;
+return `<div style="background:var(--soft);color:var(--deep);border-radius:16px;padding:12px;margin:12px 0;font-weight:900">🟢 Төленген · ${days} күн қалды (${d})${rent}</div>`;}
+let selectedCafe=lockedId||(localStorage.getItem('qulja_cafe')||'qulzha1'),manageCafe=selectedCafe;
 const IMG={hot:'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=900&q=80',lagman:'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=900&q=80',main:'https://images.unsplash.com/photo-1544025162-d76694265947?w=900&q=80',salad:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&q=80',plov:'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=900&q=80',bread:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=900&q=80'};
 const baseFoods=[
 {cat:'hot',code:21,name:'Манты жусаймен',desc:'10 дана',price:1700,time:20,photo:IMG.hot},
@@ -347,7 +368,7 @@ const baseFoods=[
 function cafeHidden(id){let e=added.find(a=>a.cafeState===id);return e?!!e.hidden:false;}
 function foodHidden(c,code){return added.some(a=>a.hideFood&&a.cafeId===c&&a.code===code);}
 function foodsFor(cafeId,all){let map={};baseFoods.forEach(f=>map[f.code]={...f});
-added.forEach(a=>{if(a.cafeState||a.cafeSettings||a.hideFood)return;
+added.forEach(a=>{if(a.cafeState||a.cafeSettings||a.hideFood||a.newCafe)return;
 if((a.cafeId||'qulzha1')!==cafeId)return;
 if(a.removed)delete map[a.code];
 else if(a.photoOverride){if(map[a.code])map[a.code].photo=a.photoOverride;}
@@ -386,7 +407,7 @@ function setManageCafe(id){manageCafe=id;rebuildFoods();renderAll();document.get
 function adminOpen(id,v){selectedCafe=id;manageCafe=id;tableNo=1;localStorage.setItem('qulja_cafe',id);cart={};rebuildFoods();show(v);}
 async function toggleCafe(id){await loadData();let h=!cafeHidden(id);
 added=added.filter(a=>a.cafeState!==id);added.push({cafeState:id,hidden:h});
-if(h&&selectedCafe===id&&!LOCKED){let v=CAFES.find(c=>!cafeHidden(c.id));if(v)selectedCafe=v.id;}
+if(h&&selectedCafe===id&&!LOCKED){let v=allCafes().find(c=>!cafeHidden(c.id));if(v)selectedCafe=v.id;}
 rebuildFoods();await save();renderAll();}
 async function toggleBlock(id){await loadData();let s=cafeSettings(id);
 let cur={...s,cafeSettings:id,blocked:!s.blocked};
@@ -405,11 +426,15 @@ let ownerPass=ownerEl?ownerEl.value.trim()||'3333':cafeById(id).ownerPass;
 let liveOn=document.getElementById('setLiveOn_'+id).checked;
 let livePlatform=document.getElementById('setLivePlatform_'+id).value;
 let liveAccount=document.getElementById('setLiveAccount_'+id).value.trim().replace('@','').replace(/https?:\/\/(www\.)?(tiktok|instagram)\.com\//,'').replace(/\/.*$/,'');
+let payEl=document.getElementById('setPayUntil_'+id);
+let payUntil=payEl?payEl.value:cafeById(id).payUntil;
+let rentEl=document.getElementById('setRent_'+id);
+let rent=rentEl?rentEl.value.trim():cafeById(id).rent;
 await loadData();let old=cafeSettings(id);
 added=added.filter(a=>a.cafeSettings!==id);
 added.push({cafeSettings:id,name:name,tables:Math.max(1,Math.min(100,tables)),info:info,showInfo:showInfo,
 managerPass:managerPass,chefPass:chefPass,ownerPass:ownerPass,blocked:!!old.blocked,
-liveOn:liveOn,livePlatform:livePlatform,liveAccount:liveAccount});
+liveOn:liveOn,livePlatform:livePlatform,liveAccount:liveAccount,payUntil:payUntil,rent:rent});
 rebuildFoods();await save();renderAll();alert('✅ Сақталды: '+(name||cafeById(id).name));}
 async function toggleFood(code){await loadData();
 if(foodHidden(manageCafe,code))added=added.filter(a=>!(a.hideFood&&a.cafeId===manageCafe&&a.code===code));
@@ -457,7 +482,7 @@ if(o.status==='ready'&&(o.cafeId||'qulzha1')===selectedCafe&&managerView.classLi
 if(ring)playBell();}
 async function loadData(){try{let r=await fetch(API+'/data'),d=await r.json();
 orders=d.orders||[];added=d.menuItems||[];reports=d.cashClosures||[];
-if(!LOCKED&&cafeHidden(selectedCafe)){let v=CAFES.find(c=>!cafeHidden(c.id));if(v)selectedCafe=v.id;}
+if(!LOCKED&&cafeHidden(selectedCafe)){let v=allCafes().find(c=>!cafeHidden(c.id));if(v)selectedCafe=v.id;}
 rebuildFoods();syncStatus.textContent='✅ Серверге қосылды';renderAll();checkBell();}
 catch(e){syncStatus.textContent='❌ Жүктелмеді. Байланысты тексеріңіз.';}}
 async function save(){if(saving)return;saving=true;
@@ -497,7 +522,7 @@ let cur=cafeById(selectedCafe),isBlocked=LOCKED&&cur.blocked;
 blockedBox.style.display=isBlocked?'block':'none';
 clientMain.style.display=isBlocked?'none':'block';
 if(isBlocked)orderBar.style.display='none';
-let vis=CAFES.filter(c=>!cafeHidden(c.id));
+let vis=allCafes().filter(c=>!cafeHidden(c.id));
 cafeRow.innerHTML=vis.map(c=>`<button class="cafeBtn ${c.id===selectedCafe?'on':''}" onclick="setCafe('${c.id}')">🏪 ${esc(cafeById(c.id).name)}</button>`).join('');
 logoText.textContent=cur.name+'!';welcomeTitle.textContent=cur.name+' – қош келдіңіз!';
 chefBrand.textContent=cur.short;managerTitle.innerHTML=esc(cur.name)+'<br>Менеджер кабинеті';
@@ -512,20 +537,22 @@ liveNote.textContent=cur.livePlatform==='instagram'
 ?'Эфир Instagram-да ашылады. Заказды осы жерден бер, атың эфирде аталады!'
 :'Эфирді көріп отырып, төменнен заказ бер 👇 Атың эфирде аталады!';
 document.title=cur.name;}
-function renderAdmin(){let now=new Date(),all=orders.filter(o=>isToday(o)&&o.status!=='cancelled');
+function renderAdmin(){let now=new Date(),all=orders.filter(o=>isToday(o)&&o.status!=='cancelled'),cafes=allCafes();
 adminSummary.style.display=ownerMode==='cafe'?'none':'block';
 adminSummary.innerHTML=`<h2>📊 Бүгін барлық кафе</h2>
-<p>${now.getDate()} ${MONTHS[now.getMonth()]}, ${DAYS[now.getDay()]} · көрініп тұрған кафе: ${CAFES.filter(c=>!cafeHidden(c.id)).length}/${CAFES.length} · ⛔ бұғатталған: ${CAFES.filter(c=>cafeById(c.id).blocked).length}</p>
+<p>${now.getDate()} ${MONTHS[now.getMonth()]}, ${DAYS[now.getDay()]} · көрініп тұрған кафе: ${cafes.filter(c=>!cafeHidden(c.id)).length}/${cafes.length} · ⛔ бұғатталған: ${cafes.filter(c=>cafeById(c.id).blocked).length}</p>
 <div class="adminTotal">${fmt(all.reduce((s,o)=>s+o.sum,0))} тг</div>
 <p>Заказ: ${all.length} · 🔴 Жаңа: ${orders.filter(o=>!o.archived&&o.status==='waiting').length} · 🟢 Пісіп жатыр: ${orders.filter(o=>!o.archived&&o.status==='cooking').length} · ⚪ Дайын: ${orders.filter(o=>!o.archived&&o.status==='ready').length}</p>
-<button class="btn3d" onclick="loadData()">↻ Жаңарту</button>`;
-let list=ownerMode==='cafe'?CAFES.filter(c=>c.id===manageCafe):CAFES;
+<button class="btn3d" onclick="loadData()">↻ Жаңарту</button>
+<button class="btn3d green" onclick="addCafe()">➕ Жаңа кафе қосу</button>`;
+let list=ownerMode==='cafe'?cafes.filter(c=>c.id===manageCafe):cafes;
 adminList.innerHTML=list.map(c=>{let h=cafeHidden(c.id),cur=cafeById(c.id),mine=ordersOf(c.id),
 today=mine.filter(o=>isToday(o)&&o.status!=='cancelled'),last=mine[mine.length-1];
 return `<div class="adminCard ${cur.blocked?'blockedCafe':h?'hiddenCafe':''}">
 <div class="adminTop"><b>🏪 ${esc(cur.name)}${cur.blocked?' · ⛔ БҰҒАТТАЛҒАН':''}</b>
 ${ownerMode==='super'?`<span class="switchLabel">${h?'Жасырылған':'Көрініп тұр'}</span>
 <label class="switch"><input type="checkbox" ${h?'':'checked'} onchange="toggleCafe('${c.id}')"><span class="track"></span></label>`:''}</div>
+${ownerMode==='super'?payBadge(cur):''}
 <div class="adminStats">
 <div class="adminStat"><small>💰 Бүгінгі касса</small><b>${fmt(today.reduce((s,o)=>s+o.sum,0))} тг</b></div>
 <div class="adminStat"><small>🧾 Бүгінгі заказ</small><b>${today.length}</b></div>
@@ -552,6 +579,10 @@ ${ownerMode==='super'?`<div class="infoToggleRow"><span class="switchLabel">${cu
 <div class="field"><label>🧑‍💼 Менеджер паролі</label><input id="setManagerPass_${c.id}" value="${esc(cur.managerPass)}"></div>
 <div class="field"><label>👨‍🍳 Аспаз паролі</label><input id="setChefPass_${c.id}" value="${esc(cur.chefPass)}"></div>
 </div>
+${ownerMode==='super'?`<div class="grid2">
+<div class="field"><label>📅 Төлем бітетін күн</label><input id="setPayUntil_${c.id}" type="date" value="${cur.payUntil}"></div>
+<div class="field"><label>💰 Жал ақысы, тг</label><input id="setRent_${c.id}" type="number" value="${esc(cur.rent)}" placeholder="50000"></div>
+</div>`:''}
 <div class="field"><label>👑 ${ownerMode==='cafe'?'Менің паролім':'Кафе иесі паролі'}</label><input id="setOwnerPass_${c.id}" value="${esc(cur.ownerPass)}"></div>
 <div class="field"><label>🔴 Эфир желісі</label>
 <select id="setLivePlatform_${c.id}" style="width:100%;padding:11px;border:2px solid var(--line);border-radius:14px;font-size:15px;margin-top:6px;background:#fff;font-family:inherit">
@@ -751,12 +782,12 @@ let code=+newCode.value||nextCode(),name=newName.value.trim(),price=+newPrice.va
 if(manageFoods.some(f=>f.code===code))return alert(code+'-код бар.');
 if(!name)return alert('Атын жазыңыз.');if(!price)return alert('Бағасын жазыңыз.');if(!time)return alert('Уақытын жазыңыз.');
 let f={code,name,desc:newDesc.value.trim(),price,time,cat:newCat.value,photo:newPhotoData,cafeId:manageCafe};
-added=added.filter(a=>!(a.code===code&&(a.cafeId||'qulzha1')===manageCafe&&!a.hideFood&&!a.cafeState&&!a.cafeSettings));
+added=added.filter(a=>!(a.code===code&&(a.cafeId||'qulzha1')===manageCafe&&!a.hideFood&&!a.cafeState&&!a.cafeSettings&&!a.newCafe));
 added.push(f);rebuildFoods();newPhotoData='';photoPreview.style.display='none';
 await save();renderAll();alert('✅ '+code+' · '+name+' қосылды.');}
 async function deleteFood(code){let f=manageFoods.find(x=>x.code===code);
 if(!confirm((f?f.name:'Тағам')+' алынады.'))return;await loadData();
-added=added.filter(a=>!(a.code===code&&(a.cafeId||'qulzha1')===manageCafe&&!a.cafeState&&!a.cafeSettings));
+added=added.filter(a=>!(a.code===code&&(a.cafeId||'qulzha1')===manageCafe&&!a.cafeState&&!a.cafeSettings&&!a.newCafe));
 added.push({code,removed:true,cafeId:manageCafe});rebuildFoods();await save();renderAll();}
 function addExistPhoto(code){existPhotoCode=code;existPhotoInput.click();}
 function existPhotoChosen(e){let f=e.target.files[0];if(!f)return;
