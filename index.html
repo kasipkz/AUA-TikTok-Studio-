@@ -324,6 +324,16 @@ return location.origin+location.pathname+'?cafe='+n;}
 async function copyLink(id){let link=cafeLink(id);
 try{await navigator.clipboard.writeText(link);alert('📋 Көшірілді:\n'+link);}
 catch(e){prompt('Сілтемені көшіріп ал:',link);}}
+function printQR(id){let cur=cafeById(id),link=cafeLink(id);
+let w=window.open('','_blank');
+w.document.write('<html><head><title>'+cur.name+'</title></head>'+
+'<body style="font-family:sans-serif;text-align:center;padding:30px">'+
+'<h1 style="font-size:38px;margin:0">'+cur.name+'</h1>'+
+'<p style="font-size:20px;font-weight:bold">Сканерлеп, заказ бер 👇</p>'+
+'<img src="https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=10&data='+encodeURIComponent(link)+'" style="width:420px;height:420px">'+
+'<p style="font-size:16px;color:#555">'+link+'</p>'+
+'<script>setTimeout(function(){window.print()},600)<\/script></body></html>');
+w.document.close();}
 let selectedCafe=lockedCafe?lockedCafe.id:(localStorage.getItem('qulja_cafe')||'qulzha1'),manageCafe=selectedCafe;
 const IMG={hot:'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=900&q=80',lagman:'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=900&q=80',main:'https://images.unsplash.com/photo-1544025162-d76694265947?w=900&q=80',salad:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=900&q=80',plov:'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=900&q=80',bread:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=900&q=80'};
 const baseFoods=[
@@ -523,7 +533,14 @@ ${ownerMode==='super'?`<span class="switchLabel">${h?'Жасырылған':'К�
 <div class="adminStat"><small>⚪ Дайын · соңғы заказ</small><b>${mine.filter(o=>!o.archived&&o.status==='ready').length} · ${last?hhmm(last.date):'—'}</b></div></div>
 <div class="linkBox">🔗 ${cafeLink(c.id)}<br><br>
 <button class="btn3d" onclick="copyLink('${c.id}')">📋 Сілтемені көшіру</button>
-<button class="btn3d" onclick="window.open(cafeLink('${c.id}'),'_blank')">👀 Ашып көру</button></div>
+<button class="btn3d" onclick="window.open(cafeLink('${c.id}'),'_blank')">👀 Ашып көру</button>
+<div style="text-align:center;margin-top:14px">
+<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent(cafeLink(c.id))}"
+style="width:190px;height:190px;background:#fff;border-radius:18px;padding:8px">
+<div style="margin-top:8px;font-weight:900;color:#fff">${esc(cur.name)}</div>
+<div style="color:#a9b48d;font-weight:700;font-size:13px">Сканерлеп, заказ бер 👆</div>
+<br><button class="btn3d" onclick="printQR('${c.id}')">🖨️ QR басып шығару</button>
+</div></div>
 ${ownerMode==='super'?`<div class="infoToggleRow"><span class="switchLabel">${cur.blocked?'⛔ Бұғатталған':'✅ Жұмыс істеп тұр'}</span>
 <label class="switch redSwitch"><input type="checkbox" ${cur.blocked?'checked':''} onchange="toggleBlock('${c.id}')"><span class="track"></span></label>
 <span style="font-weight:700;color:var(--muted)">Төлемесе бұғатта</span></div>`:''}
