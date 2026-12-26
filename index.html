@@ -57,6 +57,8 @@ h2{margin:16px 12px 6px;font-size:26px}h2.green{color:var(--deep)}
 .orderBar{position:fixed;left:12px;right:12px;bottom:12px;background:var(--dark);color:#fff;border-radius:20px;padding:12px;display:none;justify-content:space-between;align-items:center;z-index:60}
 .view{display:none}.view.active{display:block}
 .timer{font-size:34px;font-weight:900;color:var(--deep)}
+.overdue{margin-top:12px;background:var(--red);color:#fff;border-radius:16px;padding:16px;font-size:20px;font-weight:900;animation:cardPulse 1s infinite}
+.chefTile.overdueTile{background:linear-gradient(165deg,#ff9500,#ff2400);animation:cardPulse 1s infinite}
 .qr{width:180px;height:180px;margin:14px auto;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/36px 36px;border:8px solid #fff;outline:3px solid #111;display:grid;place-items:center;border-radius:14px}
 .qr span{background:#fff;padding:8px 12px;font-weight:900;border-radius:10px}
 footer{margin:20px 12px;text-align:center;color:var(--muted);font-weight:700;white-space:pre-line}
@@ -176,7 +178,7 @@ footer{margin:20px 12px;text-align:center;color:var(--muted);font-weight:700;whi
 
 <div class="view active" id="clientView">
 <div class="cafeRow" id="cafeRow"></div>
-<div id="myOrder" style="display:none"></div>
+<div id="myOrder"></div>
 <div class="welcome"><h1 id="welcomeTitle"></h1><p>Дәм мен берекенің мекені!</p>
 <div class="roleCard yellow" onclick="openManager()"><b>МЕНЕДЖЕР</b><span>тапсырыс қабылдайды!</span></div>
 <div class="roleCard orange" onclick="openChef()"><b>АСПАЗ</b><span>дәмге ғашық етеді!</span></div></div>
@@ -319,6 +321,14 @@ const DAYS=['Жексенбі','Дүйсенбі','Сейсенбі','Сәрсе
 const TABLE_WORDS=['','Бірінші','Екінші','Үшінші','Төртінші','Бесінші','Алтыншы','Жетінші','Сегізінші','Тоғызыншы','Оныншы','Он бірінші','Он екінші','Он үшінші','Он төртінші','Он бесінші','Он алтыншы','Он жетінші','Он сегізінші','Он тоғызыншы','Жиырмасыншы'];
 let saving=false,soundOn=false,audioCtx=null,knownOrders=null,knownStatus={},openChefId=null,myPanelOpen=true;
 let seenReady=JSON.parse(localStorage.getItem('qulja_seen')||'[]');
+let warnedOverdue=new Set();
+function overdueMs(o){return o.status==='cooking'&&o.readyAt?Date.now()-o.readyAt:0;}
+function overdueText(o){let s=Math.floor(overdueMs(o)/1000);
+return '+'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function checkOverdue(){orders.forEach(o=>{
+if(overdueMs(o)>0&&!warnedOverdue.has(o.id)){warnedOverdue.add(o.id);
+if(myOrderIds.includes(o.id)||chefView.classList.contains('active')||managerView.classList.contains('active')){
+playBell();speakOrder('Уақыт өтіп кетті, кешігіп жатыр!');}}});}
 function toggleChef(id){openChefId=openChefId===id?null:id;renderChef();}
 function toggleMyPanel(){myPanelOpen=!myPanelOpen;renderMy();}
 function clearHistory(){
@@ -497,17 +507,17 @@ chefEmpty.style.display=list.length?'none':'block';
 chefQueue.textContent='🔔 Кезек: '+list.length;chefNow.textContent='🕐 Қазір: '+hhmm(Date.now());
 let cards=[];list.forEach(o=>o.items.forEach(i=>cards.push({o,i})));
 let html='<div class="chefTiles">'+cards.slice(0,8).map(({o,i})=>{
-let a=o.status==='cooking';
-return `<button class="chefTile ${a?'green':'red'}" onclick="toggleChef(${o.id})">
+let a=o.status==='cooking',late=overdueMs(o)>0;
+return `<button class="chefTile ${late?'overdueTile':a?'green':'red'}" onclick="toggleChef(${o.id})">
 <div class="code">${i.code}-${i.spicy} ×${i.qty}</div><div class="name">${i.name}</div>
-<div class="meta">${placeLabel(o)}<br>🕐 ${a?timeLeft(o):i.time+' мин'} · ${a?'🟩 Пісіп жатыр':'🔴 Жаңа'}</div></button>`;}).join('')+'</div>';
+<div class="meta">${placeLabel(o)}<br>${late?'⚠️ Кешікті '+overdueText(o):'🕐 '+(a?timeLeft(o):i.time+' мин')} · ${late?'⚠️ Уақыт өтті':a?'🟩 Пісіп жатыр':'🔴 Жаңа'}</div></button>`;}).join('')+'</div>';
 let open=list.find(o=>o.id===openChefId);
-if(open){let a=open.status==='cooking';
+if(open){let a=open.status==='cooking',late=overdueMs(open)>0;
 html+=`<div class="chefDetail" onclick="toggleChef(${open.id})"><h3>${placeLabel(open)}</h3>
 <div style="font-weight:800;line-height:1.6">
 ${open.items.map(i=>i.code+'-'+i.spicy+' '+i.name+' ×'+i.qty+' · '+fmt(i.price*i.qty)+' тг').join('<br>')}
 <br>Барлығы: ${fmt(open.sum)} тг · келді ${hhmm(open.date)}
-${a?'<br>🕐 '+timeLeft(open)+' қалды · дайын: '+hhmm(open.readyAt):''}</div>
+${a?'<br>'+(late?'⚠️ Кешігіп жатыр '+overdueText(open):'🕐 '+timeLeft(open)+' қалды')+' · дайын: '+hhmm(open.readyAt):''}</div>
 ${a?`<div class="timeBox"><b>🕐 Уақытты өзгерту</b><br><span class="offsetPill">${(open.etaOffsetMin>0?'+':'')+(open.etaOffsetMin||0)} мин</span>
 <div class="timeBtns">
 <button class="minus" onclick="event.stopPropagation();addTime(${open.id},-10)">-10 мин</button>
@@ -526,7 +536,7 @@ chefList.innerHTML=html;}
 async function acceptOrder(id){await loadData();let o=orders.find(x=>x.id===id);
 o.status='cooking';o.readyAt=Date.now()+Math.max(...o.items.map(i=>i.time))*60000;await save();renderAll();}
 async function addTime(id,m){await loadData();let o=orders.find(x=>x.id===id);
-o.readyAt+=m*60000;o.etaOffsetMin=(o.etaOffsetMin||0)+m;await save();renderAll();}
+o.readyAt+=m*60000;o.etaOffsetMin=(o.etaOffsetMin||0)+m;warnedOverdue.delete(id);await save();renderAll();}
 async function readyOrder(id){await loadData();let o=orders.find(x=>x.id===id);
 o.status='ready';o.readyAtTime=Date.now();await save();renderAll();}
 async function cancelOrder(id){if(!confirm('Тапсырысты болдырмайсыз ба?'))return;await loadData();
@@ -553,7 +563,7 @@ ${isTake?`<div style="color:#8a5a00;font-weight:800">алу №${o.takeNo||order
 <span class="queueBadge">${q>0?'Кезекте '+q+'-орын':'Кезектен шықты'}</span>
 <div><span class="mOrderMeta">келді ${hhmm(o.date)}</span><span class="mOrderSum">${fmt(o.sum)} тг</span></div>
 ${o.items.map(i=>`<div class="mItem"><span class="mItemCode">${i.code}-${i.spicy}</span><span>${i.name}</span><span class="mItemQty">×${i.qty}</span></div>`).join('')}
-<div class="mOrderMeta">🕐 ${o.status==='ready'?'дайын':o.status==='cooking'?timeLeft(o)+' қалды':'00:00 · күтілуде'}</div>
+<div class="mOrderMeta">${o.status==='ready'?'🕐 дайын':o.status==='cooking'?(overdueMs(o)>0?'⚠️ Кешігіп жатыр '+overdueText(o):'🕐 '+timeLeft(o)+' қалды'):'🕐 00:00 · күтілуде'}</div>
 ${o.status==='ready'&&!o.archived?`<button class="archiveBtn" onclick="archiveOrder(${o.id})">🗄️ Берілді · архивке жіберу</button>
 <div class="readyStamp"><span class="ringBell">🔔</span><div><small>ҚҰЛЖА</small><b>ДАЙЫН</b><span>Тағы келіп тұрыңыз!</span></div></div>`:''}</div>`;}
 function pastOrderHTML(o){let c=o.status==='cancelled',isTake=o.place==='Алып кету',isLive=o.place.startsWith('Эфир'),tn=(o.place.match(/\d+/)||[''])[0];
@@ -657,8 +667,11 @@ if(!seenReady.includes(id)){seenReady.push(id);localStorage.setItem('qulja_seen'
 renderMy();}
 function renderMy(){
 let mine=myOrderIds.map(id=>orders.find(x=>x.id===id)).filter(Boolean).slice().reverse();
-if(!mine.length){myOrder.style.display='none';myOrder.innerHTML='';return;}
-myOrder.style.display='block';
+if(!mine.length){
+myOrder.innerHTML=`<div class="panel">
+<h2 style="margin:0;font-size:22px">🧾 Менің тапсырыстарым · 0</h2>
+<p style="margin:6px 0 0;color:var(--muted);font-weight:800">Әлі тапсырыс жоқ. Төменнен тағам таңдап, заказ бер 👇</p></div>`;
+return;}
 let active=mine.filter(o=>!o.archived&&o.status!=='ready'&&o.status!=='cancelled');
 let ready=mine.filter(o=>o.status==='ready'&&!seenReady.includes(o.id));
 let html=`<div class="panel" style="cursor:pointer" onclick="toggleMyPanel()">
@@ -667,21 +680,22 @@ let html=`<div class="panel" style="cursor:pointer" onclick="toggleMyPanel()">
 ${ready.length?'🔔 Дайын: '+ready.length+' · ':''}Қазіргі: ${active.length} · Бұрынғы: ${mine.length-active.length}</p></div>`;
 if(myPanelOpen){
 html+=mine.map(o=>{
-let isTake=o.place==='Алып кету',isLive=o.place.startsWith('Эфир'),q=queuePos(o),seen=seenReady.includes(o.id);
+let isTake=o.place==='Алып кету',isLive=o.place.startsWith('Эфир'),q=queuePos(o),seen=seenReady.includes(o.id),late=overdueMs(o)>0;
 let status=o.status==='waiting'?'🔴 Жаңа · қабылдауды күту':
-o.status==='cooking'?'🟩 Пісіп жатыр · '+timeLeft(o)+' қалды':
+o.status==='cooking'?(late?'⚠️ Кешігіп жатыр '+overdueText(o):'🟩 Пісіп жатыр · '+timeLeft(o)+' қалды'):
 o.status==='ready'?(seen?'✅ Алынды':'🔔 ДАЙЫН!'):'❌ Болдырылмады';
 let body='';
 if(o.status==='waiting')body=`<div class="queueBig">${q>0?'Кезекте '+q+'-орын':'Кезектен шықты'}</div>
 <div style="margin-top:12px;background:var(--soft);border-radius:16px;padding:14px;font-weight:900;color:var(--deep)"><span class="ringBell">🔔</span> Күте тұр, дайын болғанда осында хабарлаймыз!</div>`;
 else if(o.status==='cooking')body=`<div class="queueBig">${q>0?'Кезекте '+q+'-орын':'Кезектен шықты'}</div>
-<div class="timer">${o.readyAt-Date.now()<=0?'уақыты келді':timeLeft(o)+' қалды'}</div>
-<div style="background:var(--soft);border-radius:16px;padding:14px;font-weight:900;color:var(--deep)"><span class="ringBell">🔔</span> Күте тұр, дайын болғанда осында хабарлаймыз!</div>`;
+${late?`<div class="overdue">⚠️ Кешігіп жатыр · ${overdueText(o)}<br><span style="font-size:15px">Аспазға хабарланды, күте тұрыңыз</span></div>`
+:`<div class="timer">${timeLeft(o)} қалды</div>`}
+<div style="margin-top:12px;background:var(--soft);border-radius:16px;padding:14px;font-weight:900;color:var(--deep)"><span class="ringBell">🔔</span> Күте тұр, дайын болғанда осында хабарлаймыз!</div>`;
 else if(o.status==='ready'&&!seen)body=`<div class="ringBell" style="font-size:64px">🔔</div>
 <p style="font-size:24px;font-weight:900;color:var(--deep)">ДАЙЫН!</p>
 <p style="font-weight:800">${isTake?'№'+(o.takeNo||'')+' — кассадан алып кетіңіз':isLive?'Эфирден дайын болды!':'Даяшы әкеледі'}</p>
 <button class="btn3d green" style="padding:16px 22px" onclick="clearMy(${o.id})">🔔 Қоңырауды өшіру · Қабылдап алдым ✓</button>`;
-return `<div class="panel waitScreen" style="${o.status==='ready'&&!seen?'border:4px solid var(--green)':''}">
+return `<div class="panel waitScreen" style="${late?'border:4px solid var(--red)':o.status==='ready'&&!seen?'border:4px solid var(--green)':''}">
 <p style="font-weight:900;font-size:18px;margin:0">${status}</p>
 <p style="font-weight:800">🏪 ${esc(o.cafeName||'')}<br>
 ${isTake?'Алып кету №'+(o.takeNo||''):isLive?'🔴 '+o.place:o.place.replace('Үстел №','')+'-үстел'} · ${hhmm(o.date)}</p>
@@ -693,7 +707,7 @@ html+=`<div style="text-align:center;margin:12px"><button class="btn3d" onclick=
 myOrder.innerHTML=html;}
 function renderAll(){renderCafes();renderAdmin();renderTables();renderMenu();renderChef();renderManager();renderAdded();renderMy();}
 renderAll();loadData();
-setInterval(()=>{renderChef();renderMy();
+setInterval(()=>{checkOverdue();renderChef();renderMy();
 if(managerView.classList.contains('active'))renderManager();
 if(ownerView.classList.contains('active'))renderAdmin();},1000);
 </script>
