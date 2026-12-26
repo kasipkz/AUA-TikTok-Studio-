@@ -19,18 +19,30 @@ body{margin:0;font-family:Onest,system-ui,sans-serif;color:var(--ink);padding-bo
 .roleCard{border-radius:18px;padding:14px 16px;margin-top:10px;cursor:pointer;color:var(--ink)}
 .roleCard.yellow{background:var(--yellow)}.roleCard.orange{background:var(--amber)}.roleCard.purple{background:#c9a7ff}
 .roleCard b{font-size:28px;display:block}.roleCard span{font-weight:700}
-.addCard{margin:12px;background:var(--card);border:3px dashed var(--deep);border-radius:24px;padding:16px;display:flex;gap:12px;align-items:center;cursor:pointer}
-.addCard h3{margin:0}.addCard p{margin:4px 0 0;color:var(--muted);font-weight:600;font-size:14px}
+.addCard{margin:12px;background:linear-gradient(135deg,#fffef8,#eef7dc);border:3px dashed var(--deep);border-radius:26px;padding:18px;display:flex;gap:14px;align-items:center;cursor:pointer;box-shadow:0 6px 0 rgba(28,114,0,.15)}
+.addCard:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(28,114,0,.15)}
+.addCard h3{margin:0;font-size:20px}.addCard p{margin:4px 0 0;color:var(--muted);font-weight:600;font-size:14px}
+.addIcon{width:56px;height:56px;flex:0 0 56px;border-radius:18px;background:linear-gradient(165deg,#2f9e00,#0e2f05);color:#fff;display:grid;place-items:center;font-size:28px}
+.addPlus{margin-left:auto;width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-size:30px;font-weight:900;box-shadow:0 4px 0 #b89a00}
 h2{margin:16px 12px 6px;font-size:26px}h2.green{color:var(--deep)}
 .menuDesc{margin:0 12px;color:var(--muted);font-weight:600}
-.placeRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px}
-.placeCard{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 8px;cursor:pointer}
-.placeCard.on{background:linear-gradient(165deg,#2f9e00,#0e2f05);color:#fff}
-.placeCard b{display:block}.placeCard span{color:var(--muted);font-weight:600;font-size:13px}.placeCard.on span{color:#d8f2b8}
-.tables{margin:0 12px;font-weight:800}
-#tableBtns{display:flex;gap:8px;overflow-x:auto;padding:8px 2px}
-.tableBtn{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:900;font-family:inherit;cursor:pointer}
-.tableBtn.on{background:var(--deep);color:#fff}
+.placeRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px}
+.placeCard{position:relative;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px 10px 14px;cursor:pointer;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.06);transition:.15s}
+.placeCard:active{transform:translateY(3px)}
+.placeCard.on{background:linear-gradient(165deg,#2f9e00,#0e2f05);border-color:var(--deep);color:#fff;box-shadow:0 6px 0 rgba(28,114,0,.35)}
+.placeIcon{width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:#f6efda;display:grid;place-items:center;font-size:30px}
+.placeCard.on .placeIcon{background:rgba(255,255,255,.18)}
+.placeCard b{display:block;font-size:17px;line-height:1.15}
+.placeCard span{color:var(--muted);font-weight:600;font-size:12px;line-height:1.25;display:block;margin-top:4px}
+.placeCard.on span{color:#d8f2b8}
+.placeCheck{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--yellow);color:#231a05;display:none;place-items:center;font-weight:900}
+.placeCard.on .placeCheck{display:grid}
+.liveDot{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,var(--red) 65%);animation:cardPulse 1.2s infinite}
+.tables{margin:4px 12px 0;font-weight:900;font-size:18px}
+#tableBtns{display:flex;gap:9px;overflow-x:auto;padding:10px 2px 12px;scrollbar-width:none}
+#tableBtns::-webkit-scrollbar{display:none}
+.tableBtn{width:52px;height:52px;flex:0 0 52px;border-radius:18px;border:3px solid var(--line);background:#fff;font-weight:900;font-size:19px;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.07)}
+.tableBtn.on{background:linear-gradient(165deg,#2f9e00,#0e2f05);border-color:var(--deep);color:#fff;box-shadow:0 5px 0 rgba(28,114,0,.35);transform:translateY(-2px)}
 .menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 12px}
 .food{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.06);display:flex;flex-direction:column}
 .foodPhoto{position:relative}.foodPhoto img{width:100%;height:125px;object-fit:cover;display:block;background:#222}
@@ -197,13 +209,13 @@ footer{margin:20px 12px;text-align:center;color:var(--muted);font-weight:700;whi
 <button class="btn3d red" id="liveBtn" onclick="toggleLive()">🔴 Эфирді көру</button>
 <div id="liveBox" style="display:none;margin-top:12px"><iframe id="liveFrame" style="width:100%;height:560px;border:none;border-radius:18px" allowfullscreen></iframe></div>
 <p style="color:var(--muted);font-weight:700">Эфирді көріп отырып, төменнен заказ бер 👇 Атың эфирде аталады!</p></div>
-<div class="addCard" id="addCard" onclick="openOwner()"><div style="font-size:34px">▦</div><div><h3>Мәзірге тағам қосу</h3><p>Бөлек бет ашылады · клиент көрмейді</p></div><div style="margin-left:auto;font-size:34px">+</div></div>
+<div class="addCard" id="addCard" onclick="openOwner()"><div class="addIcon">▦</div><div><h3>Мәзірге тағам қосу</h3><p>Бөлек бет ашылады · клиент көрмейді</p></div><div class="addPlus">+</div></div>
 <h2>Мәзір</h2>
 <div class="placeRow">
-<div class="placeCard on" id="placeTableCard" onclick="setPlace('table')"><span style="font-size:28px">🍴</span><b>Осында жеу ✓</b><span>Үстелге әкеледі</span></div>
-<div class="placeCard" id="placeTakeCard" onclick="setPlace('take')"><span style="font-size:28px">🛍️</span><b>Алып кету</b><span>Үйге алып кетесіз</span></div>
-<div class="placeCard" id="placeLiveCard" onclick="setPlace('live')"><span style="font-size:28px">🔴</span><b>Эфирден заказ</b><span>Атың эфирде аталады</span></div></div>
-<div class="tables" id="tablesRow">Үстел:<div id="tableBtns"></div></div>
+<div class="placeCard on" id="placeTableCard" onclick="setPlace('table')"><div class="placeCheck">✓</div><div class="placeIcon">🍴</div><b>Осында жеу</b><span>Үстелге әкеледі</span></div>
+<div class="placeCard" id="placeTakeCard" onclick="setPlace('take')"><div class="placeCheck">✓</div><div class="placeIcon">🛍️</div><b>Алып кету</b><span>Үйге алып кетесіз</span></div>
+<div class="placeCard" id="placeLiveCard" onclick="setPlace('live')"><div class="placeCheck">✓</div><div class="placeIcon"><div class="liveDot"></div></div><b>Эфирден заказ</b><span>Атың эфирде аталады</span></div></div>
+<div class="tables" id="tablesRow">🪑 Үстелді таңда:<div id="tableBtns"></div></div>
 <p class="menuDesc" id="takeNote" style="display:none">Алып кетуде үстел таңдалмайды.</p>
 <div class="field" id="liveNameRow" style="display:none;margin:12px"><label>Атыңды жаз</label><input id="liveName" placeholder="Мысалы: Айбек"></div>
 <div id="menuList"></div>
@@ -772,6 +784,6 @@ function renderAll(){renderCafes();renderAdmin();renderTables();renderMenu();ren
 renderAll();loadData();
 setInterval(()=>{checkOverdue();renderChef();renderMy();
 if(managerView.classList.contains('active'))renderManager();
-if(ownerView.classList.contains('active'))renderAdmin();},1000);
+if(ownerView.classList.contains('active')&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))renderAdmin();},1000);
 </script>
 </body></html>
