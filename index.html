@@ -780,10 +780,15 @@ ${body}</div>`;}).join('');
 html+=`<div style="text-align:center;margin:12px"><button class="btn3d" onclick="clearHistory()">🗑️ Бұрынғыларды тазалау</button></div>`;
 }
 myOrder.innerHTML=html;}
-function renderAll(){renderCafes();renderAdmin();renderTables();renderMenu();renderChef();renderManager();renderAdded();renderMy();}
+function typing(){return ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);}
+function renderAll(){renderCafes();
+if(!(ownerView.classList.contains('active')&&typing()))renderAdmin();
+renderTables();renderMenu();renderChef();renderManager();
+if(!(ownerView.classList.contains('active')&&typing()))renderAdded();
+renderMy();}
 renderAll();loadData();
 setInterval(()=>{checkOverdue();renderChef();renderMy();
 if(managerView.classList.contains('active'))renderManager();
-if(ownerView.classList.contains('active')&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))renderAdmin();},1000);
+if(ownerView.classList.contains('active')&&!typing())renderAdmin();},1000);
 </script>
 </body></html>
